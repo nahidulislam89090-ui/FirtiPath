@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-hind-siliguri), system-ui, sans-serif;
+
+  /* Brand & semantic tokens from Frontend Specification v1.1 */
+  --color-primary: #12355B;
+  --color-secondary: #1B7F79;
+  --color-accent: #F5B800;
+  --color-surface: #EEF3F8;
+  --color-on-surface: #0B1F33;
+  --color-success: #2E9E5B;
+  --color-warning: #F5B800;
+  --color-error: #D64545;
+  --color-info: #2F6FB5;
+}

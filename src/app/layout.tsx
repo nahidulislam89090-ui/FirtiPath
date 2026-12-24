@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hind_Siliguri } from "next/font/google";
+import { getServerLang } from "@/lib/i18n-server";
 import "./globals.css";
 
 const hindSiliguri = Hind_Siliguri({
@@ -14,13 +15,15 @@ export const metadata: Metadata = {
   description: "Return-trip truck matching marketplace for Bangladesh",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const lang = await getServerLang();
+
   return (
-    <html lang="bn" className={hindSiliguri.variable}>
+    <html lang={lang} className={hindSiliguri.variable}>
       <body className="min-h-screen bg-[#EEF3F8] font-sans text-base text-[#0B1F33] antialiased">
         {children}
       </body>

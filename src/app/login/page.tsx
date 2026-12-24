@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { AppHeader } from "@/components/AppHeader";
+import { CenteredPageShell } from "@/components/CenteredPageShell";
 import { getServerLang } from "@/lib/i18n-server";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./LoginForm";
@@ -25,11 +25,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EEF3F8]">
-      <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8">
-        <LoginForm lang={lang} />
-      </main>
-    </div>
+    <CenteredPageShell lang={lang}>
+      <LoginForm lang={lang} />
+    </CenteredPageShell>
   );
 }

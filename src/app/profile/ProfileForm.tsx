@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DISTRICTS } from "@/lib/districts";
 import { toBanglaDigits } from "@/lib/digits";
@@ -12,6 +13,7 @@ export function ProfileForm({
   phone,
   role,
   isBlocked,
+  isOwnerVerified,
   initialName,
   initialDistrict,
 }: {
@@ -19,6 +21,7 @@ export function ProfileForm({
   phone: string;
   role: "owner" | "customer" | "admin";
   isBlocked: boolean;
+  isOwnerVerified: boolean;
   initialName: string;
   initialDistrict: string;
 }) {
@@ -86,7 +89,19 @@ export function ProfileForm({
 
   return (
     <section className="rounded-xl bg-white p-6">
-      <h1 className="text-xl font-semibold text-[#12355B]">{t.profileTitle}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold text-[#12355B]">
+          {t.profileTitle}
+        </h1>
+        {role === "admin" && !isBlocked && (
+          <Link
+            href="/admin"
+            className="flex min-h-12 items-center text-sm font-semibold text-[#1B7F79]"
+          >
+            {t.adminPanelLink}
+          </Link>
+        )}
+      </div>
 
       {isBlocked && (
         <p className="mt-4 rounded-[10px] bg-[#D64545]/10 px-4 py-3 text-sm font-semibold text-[#D64545]">
@@ -109,9 +124,28 @@ export function ProfileForm({
 
         <div>
           <dt className="text-sm text-[#0B1F33]/75">{t.statusLabel}</dt>
-          <dd className="mt-1 inline-block rounded-full bg-[#F5B800] px-3 py-1 text-sm font-semibold text-[#0B1F33]">
-            {role === "owner" ? t.statusPendingVerify : t.statusActive}
-          </dd>
+          {role === "owner" ? (
+            <>
+              <dd
+                className={`mt-1 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
+                  isOwnerVerified
+                    ? "bg-[#2E9E5B]/15 text-[#2E9E5B]"
+                    : "bg-[#F5B800] text-[#0B1F33]"
+                }`}
+              >
+                {isOwnerVerified ? t.statusVerified : t.statusPendingVerify}
+              </dd>
+              {!isOwnerVerified && (
+                <p className="mt-2 text-sm text-[#0B1F33]/80">
+                  {t.ownerVerifyHint}
+                </p>
+              )}
+            </>
+          ) : (
+            <dd className="mt-1 inline-block rounded-full bg-[#2E9E5B]/15 px-3 py-1 text-sm font-semibold text-[#2E9E5B]">
+              {t.statusActive}
+            </dd>
+          )}
         </div>
       </dl>
 

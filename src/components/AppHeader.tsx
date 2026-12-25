@@ -10,12 +10,18 @@ export function AppHeader({ lang }: { lang: Lang }) {
         <Link href="/" className="text-lg font-semibold text-[#12355B]">
           {t.appName}
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <Link
             href="/me"
-            className="flex min-h-12 items-center px-3 text-sm font-semibold text-[#1B7F79]"
+            className="flex min-h-12 items-center px-2 text-sm font-semibold text-[#1B7F79]"
           >
             {t.meLink}
+          </Link>
+          <Link
+            href="/notifications"
+            className="flex min-h-12 items-center px-2 text-sm font-semibold text-[#1B7F79]"
+          >
+            {t.notificationsLink}
           </Link>
           <LanguageSwitch lang={lang} label={t.switchLang} />
         </div>

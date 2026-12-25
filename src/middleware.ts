@@ -36,7 +36,8 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/posts/new") ||
     pathname.startsWith("/me") ||
-    pathname.startsWith("/bookings");
+    pathname.startsWith("/bookings") ||
+    pathname.startsWith("/notifications");
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone();

@@ -21,7 +21,7 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
       type="button"
       onClick={toggle}
       disabled={isPending}
-      className="min-h-12 rounded-[10px] border border-[#12355B]/20 bg-white px-4 text-sm font-semibold text-[#1B7F79] disabled:opacity-60"
+      className="min-h-12 whitespace-nowrap rounded-xl border border-[#12355B]/20 bg-white px-3 text-sm font-semibold text-[#1B7F79] disabled:opacity-60 sm:px-4"
     >
       {label}
     </button>

@@ -566,13 +566,19 @@ export function OwnerSection({
               >
                 {t.truckPhotoLabel}
               </label>
-              <input
-                id="truck_photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-                className="mt-2 block w-full text-sm text-[#0B1F33]"
-              />
+              <label
+                htmlFor="truck_photo"
+                className="mt-2 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-[#12355B]/25 bg-white px-4 text-sm font-semibold text-[#12355B]"
+              >
+                {photoFile ? photoFile.name : t.docUploadBtn}
+                <input
+                  id="truck_photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                  className="sr-only"
+                />
+              </label>
             </div>
 
             {truckError && (

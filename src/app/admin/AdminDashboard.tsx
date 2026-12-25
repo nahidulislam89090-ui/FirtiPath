@@ -327,7 +327,7 @@ export function AdminDashboard({
                           type="button"
                           disabled={busy || Boolean(busyKey)}
                           onClick={() => handleReviewVehicle(v.id, "approved")}
-                          className="min-h-12 flex-1 rounded-[10px] bg-[#2E9E5B] px-4 text-sm font-semibold text-white disabled:opacity-60"
+                          className="min-h-12 flex-1 rounded-xl bg-[#2E9E5B] px-4 text-sm font-semibold text-white disabled:opacity-60"
                         >
                           {busy ? t.adminWorking : t.adminApprove}
                         </button>
@@ -335,7 +335,7 @@ export function AdminDashboard({
                           type="button"
                           disabled={busy || Boolean(busyKey)}
                           onClick={() => handleReviewVehicle(v.id, "rejected")}
-                          className="min-h-12 flex-1 rounded-[10px] border border-[#D64545] bg-white px-4 text-sm font-semibold text-[#D64545] disabled:opacity-60"
+                          className="min-h-12 flex-1 rounded-xl border border-[#D64545] bg-white px-4 text-sm font-semibold text-[#D64545] disabled:opacity-60"
                         >
                           {t.adminReject}
                         </button>
@@ -406,7 +406,7 @@ export function AdminDashboard({
                           type="button"
                           disabled={busy || Boolean(busyKey)}
                           onClick={() => handleReviewDoc(d.id, "approved")}
-                          className="min-h-12 flex-1 rounded-[10px] bg-[#2E9E5B] px-4 text-sm font-semibold text-white disabled:opacity-60"
+                          className="min-h-12 flex-1 rounded-xl bg-[#2E9E5B] px-4 text-sm font-semibold text-white disabled:opacity-60"
                         >
                           {busy ? t.adminWorking : t.adminApprove}
                         </button>
@@ -414,7 +414,7 @@ export function AdminDashboard({
                           type="button"
                           disabled={busy || Boolean(busyKey)}
                           onClick={() => handleReviewDoc(d.id, "rejected")}
-                          className="min-h-12 flex-1 rounded-[10px] border border-[#D64545] bg-white px-4 text-sm font-semibold text-[#D64545] disabled:opacity-60"
+                          className="min-h-12 flex-1 rounded-xl border border-[#D64545] bg-white px-4 text-sm font-semibold text-[#D64545] disabled:opacity-60"
                         >
                           {t.adminReject}
                         </button>

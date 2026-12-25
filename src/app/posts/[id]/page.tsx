@@ -54,9 +54,9 @@ export default async function PostDetailPage({
   const displayPost = (publicPost ?? ownPost) as PublicPostRow;
   const isOpenPublic = Boolean(publicPost);
 
-  const { data: matchData } = isOpenPublic
+  const { data: matchData, error: matchErr } = isOpenPublic
     ? await supabase.rpc("get_post_matches", { p_post_id: id })
-    : { data: [] };
+    : { data: [], error: null };
 
   const matches = (matchData ?? []) as PublicPostRow[];
 
@@ -323,12 +323,16 @@ export default async function PostDetailPage({
           />
         )}
 
-        <section className="rounded-xl bg-white p-6">
+        <section className="rounded-xl bg-white p-4 sm:p-6">
           <h2 className="text-lg font-semibold text-[#12355B]">
             {t.matchesTitle} ({matches.length})
           </h2>
 
-          {matches.length === 0 ? (
+          {matchErr ? (
+            <p role="alert" className="mt-3 text-base font-semibold text-[#D64545]">
+              {t.loadErrorText}
+            </p>
+          ) : matches.length === 0 ? (
             <p className="mt-3 text-base text-[#0B1F33]/80">{t.matchesEmpty}</p>
           ) : (
             <div className="mt-4 space-y-3">

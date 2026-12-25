@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
+import { getMessages } from "@/lib/i18n";
 import { getServerLang } from "@/lib/i18n-server";
 import { createClient } from "@/lib/supabase/server";
 import type { DocType } from "@/lib/constants";
@@ -31,7 +32,12 @@ export default async function AdminPage() {
     redirect("/profile");
   }
 
-  const [{ data: usersData }, { data: vehiclesData }, { data: docsData }] =
+  const t = getMessages(lang);
+  const [
+    { data: usersData, error: usersErr },
+    { data: vehiclesData, error: vehiclesErr },
+    { data: docsData, error: docsErr },
+  ] =
     await Promise.all([
       supabase
         .from("users")
@@ -112,17 +118,27 @@ export default async function AdminPage() {
     is_verified: Boolean(verifiedMap.get(u.id)),
   }));
 
+  const hasError = Boolean(usersErr || vehiclesErr || docsErr);
+
   return (
     <div className="min-h-dvh bg-[#EEF3F8]">
       <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8">
-        <AdminDashboard
-          lang={lang}
-          adminId={user.id}
-          vehicles={vehicles}
-          documents={documents}
-          users={users}
-        />
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
+        {hasError ? (
+          <section className="rounded-xl bg-white p-4 sm:p-6">
+            <p role="alert" className="text-base font-semibold text-[#D64545]">
+              {t.loadErrorText}
+            </p>
+          </section>
+        ) : (
+          <AdminDashboard
+            lang={lang}
+            adminId={user.id}
+            vehicles={vehicles}
+            documents={documents}
+            users={users}
+          />
+        )}
       </main>
     </div>
   );

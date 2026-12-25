@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
+import { getMessages } from "@/lib/i18n";
 import { getServerLang } from "@/lib/i18n-server";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -20,7 +21,12 @@ export default async function MePage() {
     redirect("/login");
   }
 
-  const [{ data: myPosts }, { data: myOffers }, { data: myBookings }] =
+  const t = getMessages(lang);
+  const [
+    { data: myPosts, error: postsErr },
+    { data: myOffers, error: offersErr },
+    { data: myBookings, error: bookingsErr },
+  ] =
     await Promise.all([
       supabase
         .from("posts")
@@ -87,11 +93,21 @@ export default async function MePage() {
     };
   });
 
+  const hasError = Boolean(postsErr || offersErr || bookingsErr);
+
   return (
     <div className="min-h-dvh bg-[#EEF3F8]">
       <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8">
-        <MeTabs lang={lang} posts={posts} offers={offers} bookings={bookings} />
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
+        {hasError ? (
+          <section className="rounded-xl bg-white p-4 sm:p-6">
+            <p role="alert" className="text-base font-semibold text-[#D64545]">
+              {t.loadErrorText}
+            </p>
+          </section>
+        ) : (
+          <MeTabs lang={lang} posts={posts} offers={offers} bookings={bookings} />
+        )}
       </main>
     </div>
   );

@@ -6,11 +6,19 @@ export function AppHeader({ lang }: { lang: Lang }) {
   const t = getMessages(lang);
   return (
     <header className="border-b border-[#12355B]/10 bg-white">
-      <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
+      <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-2 px-4">
         <Link href="/" className="text-lg font-semibold text-[#12355B]">
           {t.appName}
         </Link>
-        <LanguageSwitch lang={lang} label={t.switchLang} />
+        <div className="flex items-center gap-2">
+          <Link
+            href="/me"
+            className="flex min-h-12 items-center px-3 text-sm font-semibold text-[#1B7F79]"
+          >
+            {t.meLink}
+          </Link>
+          <LanguageSwitch lang={lang} label={t.switchLang} />
+        </div>
       </div>
     </header>
   );

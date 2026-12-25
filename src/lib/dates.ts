@@ -49,7 +49,7 @@ export function formatTimeShort(timeStr: string | null, lang: "bn" | "en"): stri
 
 /**
  * Mirrors SQL `public.contains_phone_number(text)`.
- * Detects Bangladeshi mobile numbers in Bangla or English digits, with spaces/dashes/dots/parens/+.
+ * Detects any run of 9 or more digits in Bangla or English digits, ignoring spaces/dashes/dots/parens/+.
  */
 export function containsPhoneNumber(text: string): boolean {
   if (!text || !text.trim()) return false;
@@ -57,5 +57,5 @@ export function containsPhoneNumber(text: string): boolean {
     String("০১২৩৪৫৬৭৮৯".indexOf(ch))
   );
   const compact = ascii.replace(/[\s\-().+]+/g, "");
-  return /(88)?0?1[3-9][0-9]{8}/.test(compact);
+  return /[0-9]{9,}/.test(compact);
 }

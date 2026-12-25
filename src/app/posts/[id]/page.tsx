@@ -11,6 +11,12 @@ import { getServerLang } from "@/lib/i18n-server";
 import { getPublicPostPhotoUrls } from "@/lib/supabase/public-photos";
 import { createClient } from "@/lib/supabase/server";
 import { PostOwnerActions } from "./PostOwnerActions";
+import {
+  OfferSection,
+  type IncomingOfferItem,
+  type MyOfferItem,
+  type VerifiedVehicleChoice,
+} from "./OfferSection";
 
 export default async function PostDetailPage({
   params,
@@ -59,6 +65,105 @@ export default async function PostDetailPage({
     ...matches.map((m) => (m.post_type === "truck" ? m.photo_path : null)),
   ]);
 
+  // Step 5: Offers data (logged-in users only)
+  let incomingOffers: IncomingOfferItem[] = [];
+  let myLatestOffer: MyOfferItem | null = null;
+  let verifiedVehicles: VerifiedVehicleChoice[] = [];
+  let canOffer = false;
+
+  if (user && isAuthor) {
+    const { data: rawIncoming } = await supabase
+      .from("post_offers")
+      .select("id, sender_id, price, cargo_type, weight_tons, note, status")
+      .eq("post_id", id)
+      .order("created_at", { ascending: false });
+
+    const senderIds = Array.from(
+      new Set((rawIncoming ?? []).map((r) => r.sender_id as string))
+    );
+
+    const { data: profiles } =
+      senderIds.length > 0
+        ? await supabase
+            .from("public_profiles")
+            .select("id, name, district, rating_avg, rating_count")
+            .in("id", senderIds)
+        : { data: [] };
+
+    const profMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+    incomingOffers = (rawIncoming ?? []).map((o) => {
+      const p = profMap.get(o.sender_id);
+      return {
+        id: o.id,
+        sender_id: o.sender_id,
+        sender_name: p?.name ?? "-",
+        sender_district: p?.district ?? "",
+        sender_rating: Number(p?.rating_avg ?? 0),
+        sender_rating_count: Number(p?.rating_count ?? 0),
+        price: Number(o.price),
+        cargo_type: o.cargo_type,
+        weight_tons: o.weight_tons != null ? Number(o.weight_tons) : null,
+        note: o.note,
+        status: o.status as IncomingOfferItem["status"],
+      };
+    });
+  } else if (user && isOpenPublic) {
+    const [{ data: me }, { data: myOffers }] = await Promise.all([
+      supabase
+        .from("users")
+        .select("role, is_blocked")
+        .eq("id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("offers")
+        .select("id, price, status, note")
+        .eq("post_id", id)
+        .eq("sender_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1),
+    ]);
+
+    myLatestOffer = myOffers?.[0]
+      ? {
+          id: myOffers[0].id,
+          price: Number(myOffers[0].price),
+          status: myOffers[0].status as MyOfferItem["status"],
+          note: myOffers[0].note,
+        }
+      : null;
+
+    if (me && !me.is_blocked) {
+      if (displayPost.post_type === "truck" && me.role === "customer") {
+        canOffer = true;
+      } else if (displayPost.post_type === "load" && me.role === "owner") {
+        canOffer = true;
+        const { data: vData } = await supabase
+          .from("vehicles")
+          .select("id, truck_type, plate_number, capacity_tons")
+          .eq("owner_id", user.id)
+          .order("created_at", { ascending: false });
+
+        const checks = await Promise.all(
+          (vData ?? []).map(async (v) => {
+            const { data: ok } = await supabase.rpc(
+              "is_vehicle_approved_for_owner",
+              { p_vehicle_id: v.id, p_owner_id: user.id }
+            );
+            return ok
+              ? {
+                  id: v.id,
+                  truck_type: v.truck_type,
+                  plate_number: v.plate_number,
+                  capacity_tons: Number(v.capacity_tons),
+                }
+              : null;
+          })
+        );
+        verifiedVehicles = checks.filter(Boolean) as VerifiedVehicleChoice[];
+      }
+    }
+  }
+
   const from = getDistrictLabel(displayPost.from_district, lang);
   const to = getDistrictLabel(displayPost.to_district, lang);
   const dateText = formatDateLabel(displayPost.trip_date, lang);
@@ -88,9 +193,14 @@ export default async function PostDetailPage({
                   {t.returnTripBadge}
                 </span>
               )}
+              {displayPost.status === "booked" && (
+                <span className="inline-block rounded-full bg-[#2E9E5B]/15 px-3 py-1 text-xs font-semibold text-[#2E9E5B]">
+                  {t.statusBooked}
+                </span>
+              )}
               {displayPost.status === "cancelled" && (
                 <span className="inline-block rounded-full bg-[#D64545]/15 px-3 py-1 text-xs font-semibold text-[#D64545]">
-                  {t.statusRejected}
+                  {t.statusCancelled}
                 </span>
               )}
             </div>
@@ -195,6 +305,22 @@ export default async function PostDetailPage({
 
         {isAuthor && ownPost && ownPost.status === "open" && (
           <PostOwnerActions lang={lang} post={ownPost} />
+        )}
+
+        {user && (isAuthor || canOffer || myLatestOffer) && (
+          <OfferSection
+            lang={lang}
+            postId={id}
+            postType={displayPost.post_type}
+            postMinPrice={displayPost.min_price}
+            truckCapacity={displayPost.capacity_tons != null ? Number(displayPost.capacity_tons) : null}
+            loadWeight={displayPost.weight_tons != null ? Number(displayPost.weight_tons) : null}
+            isAuthor={isAuthor}
+            canOffer={canOffer}
+            incomingOffers={incomingOffers}
+            myLatestOffer={myLatestOffer}
+            verifiedVehicles={verifiedVehicles}
+          />
         )}
 
         <section className="rounded-xl bg-white p-6">

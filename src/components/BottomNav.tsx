@@ -33,7 +33,7 @@ export function BottomNav({
     },
     {
       href: "/profile",
-      label: t.profile,
+      label: t.profileNavLink,
       icon: <UserIcon />,
       active: pathname.startsWith("/profile"),
     },
@@ -42,15 +42,18 @@ export function BottomNav({
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#12355B]/15 bg-white sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#12355B]/15 bg-white md:hidden"
     >
       <div className="mx-auto grid max-w-2xl grid-cols-4">
         {items.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold ${
-              item.active ? "text-[#12355B]" : "text-[#0B1F33]/65"
+            aria-current={item.active ? "page" : undefined}
+            className={`relative flex min-h-16 flex-col items-center justify-center gap-1 border-t-2 px-1 text-xs ${
+              item.active
+                ? "border-[#12355B] font-semibold text-[#12355B]"
+                : "border-transparent font-normal text-[#0B1F33]/85"
             }`}
           >
             <span className="relative flex h-6 w-6 items-center justify-center">

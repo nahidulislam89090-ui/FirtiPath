@@ -213,7 +213,22 @@ export function ProfileForm({
         </button>
       </form>
 
-      <div className="mt-6 border-t border-[#12355B]/10 pt-4">
+      <div className="mt-6 flex flex-wrap gap-6 border-t border-[#12355B]/10 pt-3">
+        <Link
+          href="/terms"
+          className="flex min-h-12 items-center text-sm font-semibold text-[#1B7F79]"
+        >
+          {t.termsLink}
+        </Link>
+        <Link
+          href="/privacy"
+          className="flex min-h-12 items-center text-sm font-semibold text-[#1B7F79]"
+        >
+          {t.privacyLink}
+        </Link>
+      </div>
+
+      <div className="mt-2 border-t border-[#12355B]/10 pt-4">
         <button
           type="button"
           onClick={handleLogout}

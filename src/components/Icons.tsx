@@ -61,3 +61,33 @@ export function SwapIcon() {
     </svg>
   );
 }
+
+export function TruckIcon() {
+  return (
+    <svg {...svgProps} width={24} height={24}>
+      <path d="M2 7h12v9H2z" />
+      <path d="M14 10h4l3 3v3h-7z" />
+      <circle cx="6.5" cy="17.5" r="2" />
+      <circle cx="17.5" cy="17.5" r="2" />
+    </svg>
+  );
+}
+
+export function BoxIcon() {
+  return (
+    <svg {...svgProps} width={24} height={24}>
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+      <path d="M12 12 4 7.5" />
+      <path d="m12 12 8-4.5" />
+      <path d="M12 12v9" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon() {
+  return (
+    <svg {...svgProps} width={20} height={20}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}

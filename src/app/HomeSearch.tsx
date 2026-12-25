@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { SwapIcon } from "@/components/Icons";
+import { BoxIcon, ChevronRightIcon, SwapIcon, TruckIcon } from "@/components/Icons";
 import { addDays, todayDhaka } from "@/lib/dates";
 import { DISTRICTS } from "@/lib/districts";
 import { getMessages, type Lang } from "@/lib/i18n";
 
-export function HomeSearch({ lang }: { lang: Lang }) {
+export function HomeSearch({
+  lang,
+  role,
+}: {
+  lang: Lang;
+  role: "owner" | "customer" | "admin" | null;
+}) {
   const t = getMessages(lang);
   const today = todayDhaka();
   const tomorrow = addDays(today, 1);
@@ -181,26 +187,30 @@ export function HomeSearch({ lang }: { lang: Lang }) {
         </div>
       </form>
 
-      {/* Post buttons below as outline buttons under a small heading */}
-      <div className="mt-5 border-t border-[#12355B]/10 pt-4">
-        <h2 className="text-sm font-semibold text-[#0B1F33]/80">
-          {t.postSectionHeading}
-        </h2>
-        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {/* Role-based post card (hidden for admin) */}
+      {(role === "owner" || role === "customer") && (
+        <div className="mt-5 border-t border-[#12355B]/10 pt-4">
           <Link
-            href="/posts/new?type=truck"
-            className="flex min-h-12 items-center justify-center rounded-xl border border-[#12355B]/25 bg-white px-4 text-base font-semibold text-[#1B7F79]"
+            href={role === "owner" ? "/posts/new?type=truck" : "/posts/new?type=load"}
+            className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-[#12355B]/25 bg-white p-4 text-left hover:border-[#12355B]/50"
           >
-            {t.postTruckBtn}
-          </Link>
-          <Link
-            href="/posts/new?type=load"
-            className="flex min-h-12 items-center justify-center rounded-xl border border-[#12355B]/25 bg-white px-4 text-base font-semibold text-[#1B7F79]"
-          >
-            {t.postLoadBtn}
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF3F8] text-[#12355B]">
+              {role === "owner" ? <TruckIcon /> : <BoxIcon />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-base font-semibold text-[#12355B]">
+                {role === "owner" ? t.postTruckCardTitle : t.postLoadCardTitle}
+              </span>
+              <span className="mt-0.5 block text-sm text-[#0B1F33]/85">
+                {role === "owner" ? t.postTruckCardDesc : t.postLoadCardDesc}
+              </span>
+            </span>
+            <span className="shrink-0 text-[#12355B]">
+              <ChevronRightIcon />
+            </span>
           </Link>
         </div>
-      </div>
+      )}
     </section>
   );
 }

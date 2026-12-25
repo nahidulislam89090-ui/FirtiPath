@@ -20,8 +20,39 @@ export default async function PostsPage({
   const t = getMessages(lang);
   const params = await searchParams;
 
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let role: "owner" | "customer" | "admin" | null = null;
+  if (user) {
+    const { data: profile } = await supabase
+      .from("users")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (
+      profile?.role === "owner" ||
+      profile?.role === "customer" ||
+      profile?.role === "admin"
+    ) {
+      role = profile.role;
+    }
+  }
+
+  // Enforce post type from signed-in role on the server (ignore ?type= tampering for owners/customers)
   const rawType = typeof params.type === "string" ? params.type : "";
-  const type = rawType === "truck" || rawType === "load" ? rawType : "";
+  const effectiveType: "" | "truck" | "load" =
+    role === "owner"
+      ? "load"
+      : role === "customer"
+        ? "truck"
+        : rawType === "truck" || rawType === "load"
+          ? rawType
+          : "";
+
   const rawFrom = typeof params.from === "string" ? params.from : "";
   const from = isValidDistrict(rawFrom) ? rawFrom : "";
   const rawTo = typeof params.to === "string" ? params.to : "";
@@ -31,12 +62,11 @@ export default async function PostsPage({
   const rawPage = typeof params.page === "string" ? Number(params.page) : 1;
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const supabase = await createClient();
   let query = supabase
     .from("public_posts")
     .select("*", { count: "exact" });
 
-  if (type) query = query.eq("post_type", type);
+  if (effectiveType) query = query.eq("post_type", effectiveType);
   if (from) query = query.eq("from_district", from);
   if (to) query = query.eq("to_district", to);
   if (date) query = query.eq("trip_date", date);
@@ -60,7 +90,7 @@ export default async function PostsPage({
 
   function buildPageHref(targetPage: number): string {
     const sp = new URLSearchParams();
-    if (type) sp.set("type", type);
+    if (effectiveType) sp.set("type", effectiveType);
     if (from) sp.set("from", from);
     if (to) sp.set("to", to);
     if (date) sp.set("date", date);
@@ -75,10 +105,11 @@ export default async function PostsPage({
       <main className="mx-auto max-w-2xl space-y-4 px-4 pb-24 pt-6 sm:space-y-6 sm:py-8">
         <PostsFilters
           lang={lang}
+          role={role}
           initialFrom={from}
           initialTo={to}
           initialDate={date}
-          initialType={type}
+          initialType={effectiveType}
         />
 
         {error && (

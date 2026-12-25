@@ -9,12 +9,14 @@ import { getMessages, type Lang } from "@/lib/i18n";
 
 export function PostsFilters({
   lang,
+  role,
   initialFrom,
   initialTo,
   initialDate,
   initialType,
 }: {
   lang: Lang;
+  role: "owner" | "customer" | "admin" | null;
   initialFrom: string;
   initialTo: string;
   initialDate: string;
@@ -29,18 +31,43 @@ export function PostsFilters({
     setToDistrict(fromDistrict);
   }
 
+  const headingText =
+    role === "owner"
+      ? t.findLoadsBtn
+      : role === "customer"
+        ? t.findTrucksBtn
+        : t.postsTitle;
+
+  const postLinkHref =
+    role === "owner"
+      ? "/posts/new?type=truck"
+      : role === "customer"
+        ? "/posts/new?type=load"
+        : initialType === "load"
+          ? "/posts/new?type=load"
+          : "/posts/new?type=truck";
+
+  const postLinkLabel =
+    role === "owner"
+      ? t.postTruckBtn
+      : role === "customer"
+        ? t.postLoadBtn
+        : initialType === "load"
+          ? t.postLoadBtn
+          : t.postTruckBtn;
+
   return (
     <section className="rounded-xl bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold text-[#12355B]">
-          {t.postsTitle}
-        </h1>
-        <Link
-          href={initialType === "load" ? "/posts/new?type=load" : "/posts/new?type=truck"}
-          className="flex min-h-12 items-center text-sm font-semibold text-[#1B7F79]"
-        >
-          {initialType === "load" ? t.postLoadBtn : t.postTruckBtn}
-        </Link>
+        <h1 className="text-xl font-semibold text-[#12355B]">{headingText}</h1>
+        {role !== "admin" && (
+          <Link
+            href={postLinkHref}
+            className="flex min-h-12 items-center text-sm font-semibold text-[#1B7F79]"
+          >
+            {postLinkLabel}
+          </Link>
+        )}
       </div>
 
       <form action="/posts" method="GET" className="mt-4 space-y-4">
@@ -125,15 +152,7 @@ export function PostsFilters({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="submit"
-            name="type"
-            value="truck"
-            className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
-          >
-            {t.findTrucksBtn}
-          </button>
+        {role === "owner" ? (
           <button
             type="submit"
             name="type"
@@ -142,7 +161,35 @@ export function PostsFilters({
           >
             {t.findLoadsBtn}
           </button>
-        </div>
+        ) : role === "customer" ? (
+          <button
+            type="submit"
+            name="type"
+            value="truck"
+            className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+          >
+            {t.findTrucksBtn}
+          </button>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <button
+              type="submit"
+              name="type"
+              value="truck"
+              className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+            >
+              {t.findTrucksBtn}
+            </button>
+            <button
+              type="submit"
+              name="type"
+              value="load"
+              className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+            >
+              {t.findLoadsBtn}
+            </button>
+          </div>
+        )}
       </form>
     </section>
   );

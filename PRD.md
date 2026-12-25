@@ -36,7 +36,7 @@ One phone number has one role. Most users are on low-end phones.
 Authors can edit or cancel an open post. Editing rejects its pending offers.
 
 ### 3.3 Find and match
-- List and search by type, from, to and date. Return trips sort first.
+- List and search by from, to and date. Return trips sort first. Owners search and see load posts only; customers search and see truck posts only (enforced on the server). Admins can see both.
 - Each post shows matches of the opposite type: same from and to district, date within 1 day, weight within capacity.
 
 ### 3.4 Offer and booking

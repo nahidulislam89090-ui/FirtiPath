@@ -31,11 +31,16 @@ export function HomeSearch({
     setToDistrict(fromDistrict);
   }
 
+  const headingText =
+    role === "owner"
+      ? t.findLoadsBtn
+      : role === "customer"
+        ? t.findTrucksBtn
+        : t.homeSearchTitle;
+
   return (
     <section className="rounded-xl bg-white p-4 sm:p-6">
-      <h1 className="text-xl font-semibold text-[#12355B]">
-        {t.homeSearchTitle}
-      </h1>
+      <h1 className="text-xl font-semibold text-[#12355B]">{headingText}</h1>
 
       <form action="/posts" method="GET" className="mt-4 space-y-4">
         <input type="hidden" name="date" value={selectedDate} />
@@ -166,16 +171,8 @@ export function HomeSearch({
           )}
         </div>
 
-        {/* Two equal navy search buttons: side by side on desktop, stacked on mobile */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="submit"
-            name="type"
-            value="truck"
-            className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
-          >
-            {t.findTrucksBtn}
-          </button>
+        {/* Role-based search buttons */}
+        {role === "owner" ? (
           <button
             type="submit"
             name="type"
@@ -184,7 +181,35 @@ export function HomeSearch({
           >
             {t.findLoadsBtn}
           </button>
-        </div>
+        ) : role === "customer" ? (
+          <button
+            type="submit"
+            name="type"
+            value="truck"
+            className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+          >
+            {t.findTrucksBtn}
+          </button>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <button
+              type="submit"
+              name="type"
+              value="truck"
+              className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+            >
+              {t.findTrucksBtn}
+            </button>
+            <button
+              type="submit"
+              name="type"
+              value="load"
+              className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+            >
+              {t.findLoadsBtn}
+            </button>
+          </div>
+        )}
       </form>
 
       {/* Role-based post card (hidden for admin) */}

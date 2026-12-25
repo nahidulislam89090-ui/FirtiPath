@@ -5,8 +5,15 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { normalizeBdPhone, normalizeOtp, toBanglaDigits } from "@/lib/digits";
 import { getMessages, type Lang } from "@/lib/i18n";
+import { getSafeNextPath } from "@/lib/safe-redirect";
 
-export function LoginForm({ lang }: { lang: Lang }) {
+export function LoginForm({
+  lang,
+  nextPath = "/",
+}: {
+  lang: Lang;
+  nextPath?: string;
+}) {
   const t = getMessages(lang);
   const router = useRouter();
 
@@ -132,10 +139,15 @@ export function LoginForm({ lang }: { lang: Lang }) {
         .eq("id", data.user.id)
         .maybeSingle();
 
+      const safeNext = getSafeNextPath(nextPath, "/");
       if (profile?.role && profile?.name && profile?.district) {
-        router.replace("/profile");
+        router.replace(safeNext);
       } else {
-        router.replace("/onboarding");
+        router.replace(
+          safeNext !== "/"
+            ? `/onboarding?next=${encodeURIComponent(safeNext)}`
+            : "/onboarding"
+        );
       }
       router.refresh();
     } catch {

@@ -74,7 +74,7 @@ Authors can edit or cancel an open post. Editing rejects its pending offers.
 | Notifications | `/notifications` |
 | Admin | `/admin` |
 
-Visitors can browse posts without logging in (no names, phones or addresses). Posting and offering need login.
+Login is required to use the site. Signed-out visitors are redirected to `/login` from every page (only `/login`, Terms and Privacy stay public). Signed-in users who have not finished onboarding are redirected to `/onboarding`.
 
 ## 5. Data
 `users`, `vehicles`, `documents`, `posts` (type: truck or load), `offers`, `bookings`, `booking_events`, `ratings`, `notifications`.

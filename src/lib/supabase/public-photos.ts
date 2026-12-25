@@ -1,9 +1,10 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createClient as createServerSupabaseClient } from "./server";
 
 /**
  * Server-only Supabase client with service_role key.
- * Use strictly for signing short-lived URLs of already-verified public post photos.
- * Never import in client components or expose keys.
+ * Use strictly for signing short-lived URLs of already-verified visible post photos
+ * for AUTHENTICATED users only. Never import in client components or expose keys.
  */
 export function createServiceClient() {
   return createSupabaseClient(
@@ -19,20 +20,27 @@ export function createServiceClient() {
 }
 
 /**
- * Signs photo paths ONLY if they belong to a currently visible truck post in `public.public_posts`.
+ * Signs photo paths ONLY for authenticated users and ONLY if they belong to a
+ * currently visible truck post in `public.public_posts`.
  */
 export async function getPublicPostPhotoUrls(
   photoPaths: (string | null | undefined)[]
 ): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
   const uniquePaths = Array.from(
     new Set(photoPaths.filter((p): p is string => Boolean(p && p.trim())))
   );
-  const result = new Map<string, string>();
   if (uniquePaths.length === 0) return result;
+
+  // Require an authenticated session before signing any photo URL
+  const userClient = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await userClient.auth.getUser();
+  if (!user) return result;
 
   const supabase = createServiceClient();
 
-  // Verify paths belong strictly to publicly visible open truck posts
   const { data: visiblePosts } = await supabase
     .from("public_posts")
     .select("photo_path")

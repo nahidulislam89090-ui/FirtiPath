@@ -4,15 +4,18 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DISTRICTS } from "@/lib/districts";
 import { getMessages, type Lang } from "@/lib/i18n";
+import { getSafeNextPath } from "@/lib/safe-redirect";
 import { completeOnboarding } from "./actions";
 
 export function OnboardingForm({
   lang,
+  nextPath = "/",
   initialRole,
   initialName,
   initialDistrict,
 }: {
   lang: Lang;
+  nextPath?: string;
   initialRole: "owner" | "customer" | null;
   initialName: string;
   initialDistrict: string;
@@ -61,7 +64,7 @@ export function OnboardingForm({
         return;
       }
 
-      router.replace("/profile");
+      router.replace(getSafeNextPath(nextPath, "/"));
       router.refresh();
     } catch {
       setError(t.saveError);

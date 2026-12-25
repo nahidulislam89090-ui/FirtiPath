@@ -12,7 +12,6 @@ export function HomeSearch({ lang }: { lang: Lang }) {
   const today = todayDhaka();
   const tomorrow = addDays(today, 1);
 
-  const [postType, setPostType] = useState<"truck" | "load">("truck");
   const [fromDistrict, setFromDistrict] = useState("");
   const [toDistrict, setToDistrict] = useState("");
   const [dateMode, setDateMode] = useState<"today" | "tomorrow" | "other">("today");
@@ -32,42 +31,7 @@ export function HomeSearch({ lang }: { lang: Lang }) {
         {t.homeSearchTitle}
       </h1>
 
-      {/* Two large tabs replacing the "All" dropdown */}
-      <div
-        role="tablist"
-        aria-label={t.homeSearchTitle}
-        className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#EEF3F8] p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={postType === "truck"}
-          onClick={() => setPostType("truck")}
-          className={`min-h-12 rounded-[10px] px-3 text-base font-semibold ${
-            postType === "truck"
-              ? "bg-[#12355B] text-white"
-              : "bg-transparent text-[#12355B]"
-          }`}
-        >
-          {t.tabFindTruck}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={postType === "load"}
-          onClick={() => setPostType("load")}
-          className={`min-h-12 rounded-[10px] px-3 text-base font-semibold ${
-            postType === "load"
-              ? "bg-[#12355B] text-white"
-              : "bg-transparent text-[#12355B]"
-          }`}
-        >
-          {t.tabFindLoad}
-        </button>
-      </div>
-
       <form action="/posts" method="GET" className="mt-4 space-y-4">
-        <input type="hidden" name="type" value={postType} />
         <input type="hidden" name="date" value={selectedDate} />
 
         {/* Connected From & To card with two dots, vertical line, and swap button */}
@@ -196,29 +160,46 @@ export function HomeSearch({ lang }: { lang: Lang }) {
           )}
         </div>
 
-        {/* One large navy primary search button */}
-        <button
-          type="submit"
-          className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
-        >
-          {t.searchBtn}
-        </button>
+        {/* Two equal navy search buttons: side by side on desktop, stacked on mobile */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            type="submit"
+            name="type"
+            value="truck"
+            className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+          >
+            {t.findTrucksBtn}
+          </button>
+          <button
+            type="submit"
+            name="type"
+            value="load"
+            className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
+          >
+            {t.findLoadsBtn}
+          </button>
+        </div>
       </form>
 
-      {/* Post links below search */}
-      <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#12355B]/10 pt-4 sm:grid-cols-2">
-        <Link
-          href="/posts/new?type=truck"
-          className="flex min-h-12 items-center justify-center rounded-xl border border-[#12355B]/20 bg-white px-4 text-base font-semibold text-[#1B7F79]"
-        >
-          {t.postTruckBtn}
-        </Link>
-        <Link
-          href="/posts/new?type=load"
-          className="flex min-h-12 items-center justify-center rounded-xl border border-[#12355B]/20 bg-white px-4 text-base font-semibold text-[#1B7F79]"
-        >
-          {t.postLoadBtn}
-        </Link>
+      {/* Post buttons below as outline buttons under a small heading */}
+      <div className="mt-5 border-t border-[#12355B]/10 pt-4">
+        <h2 className="text-sm font-semibold text-[#0B1F33]/80">
+          {t.postSectionHeading}
+        </h2>
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Link
+            href="/posts/new?type=truck"
+            className="flex min-h-12 items-center justify-center rounded-xl border border-[#12355B]/25 bg-white px-4 text-base font-semibold text-[#1B7F79]"
+          >
+            {t.postTruckBtn}
+          </Link>
+          <Link
+            href="/posts/new?type=load"
+            className="flex min-h-12 items-center justify-center rounded-xl border border-[#12355B]/25 bg-white px-4 text-base font-semibold text-[#1B7F79]"
+          >
+            {t.postLoadBtn}
+          </Link>
+        </div>
       </div>
     </section>
   );

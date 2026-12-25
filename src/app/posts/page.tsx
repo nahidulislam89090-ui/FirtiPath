@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { PostCard, type PublicPostRow } from "@/components/PostCard";
-import { todayDhaka } from "@/lib/dates";
 import { toBanglaDigits } from "@/lib/digits";
-import { DISTRICTS, isValidDistrict } from "@/lib/districts";
+import { isValidDistrict } from "@/lib/districts";
 import { getMessages } from "@/lib/i18n";
 import { getServerLang } from "@/lib/i18n-server";
 import { getPublicPostPhotoUrls } from "@/lib/supabase/public-photos";
 import { createClient } from "@/lib/supabase/server";
+import { PostsFilters } from "./PostsFilters";
 
 const PAGE_SIZE = 20;
 
@@ -72,84 +72,17 @@ export default async function PostsPage({
   return (
     <div className="min-h-dvh bg-[#EEF3F8]">
       <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8 space-y-6">
-        <section className="rounded-xl bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-xl font-semibold text-[#12355B]">
-              {t.postsTitle}
-            </h1>
-            <Link
-              href="/posts/new"
-              className="flex min-h-12 items-center text-sm font-semibold text-[#1B7F79]"
-            >
-              {type === "load" ? t.postLoadBtn : t.postTruckBtn}
-            </Link>
-          </div>
-
-          <form action="/posts" method="GET" className="mt-4 space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <select
-                name="from"
-                defaultValue={from}
-                aria-label={t.fromDistrict}
-                className="h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-              >
-                <option value="">{t.fromDistrict}: {t.anyDistrict}</option>
-                {DISTRICTS.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {lang === "bn" ? d.bn : d.en}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                name="to"
-                defaultValue={to}
-                aria-label={t.toDistrict}
-                className="h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-              >
-                <option value="">{t.toDistrict}: {t.anyDistrict}</option>
-                {DISTRICTS.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {lang === "bn" ? d.bn : d.en}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <select
-                name="type"
-                defaultValue={type}
-                aria-label={t.postTypeAll}
-                className="h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-              >
-                <option value="">{t.postTypeAll}</option>
-                <option value="truck">{t.postTypeTruck}</option>
-                <option value="load">{t.postTypeLoad}</option>
-              </select>
-
-              <input
-                name="date"
-                type="date"
-                min={todayDhaka()}
-                defaultValue={date}
-                aria-label={t.dateLabel}
-                className="h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="h-[52px] w-full rounded-xl bg-[#12355B] px-6 text-base font-semibold text-white"
-            >
-              {t.searchBtn}
-            </button>
-          </form>
-        </section>
+      <main className="mx-auto max-w-2xl space-y-4 px-4 pb-24 pt-6 sm:space-y-6 sm:py-8">
+        <PostsFilters
+          lang={lang}
+          initialFrom={from}
+          initialTo={to}
+          initialDate={date}
+          initialType={type}
+        />
 
         {error && (
-          <section className="rounded-xl bg-white p-6">
+          <section className="rounded-xl bg-white p-4 sm:p-6">
             <p role="alert" className="text-base font-semibold text-[#D64545]">
               {t.postsError}
             </p>
@@ -157,7 +90,7 @@ export default async function PostsPage({
         )}
 
         {!error && posts.length === 0 && (
-          <section className="rounded-xl bg-white p-6">
+          <section className="rounded-xl bg-white p-4 sm:p-6">
             <p className="text-base text-[#0B1F33]/80">{t.postsEmpty}</p>
           </section>
         )}

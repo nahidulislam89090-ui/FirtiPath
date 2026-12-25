@@ -179,8 +179,8 @@ export default async function PostDetailPage({
   return (
     <div className="min-h-dvh bg-[#EEF3F8]">
       <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8 space-y-6">
-        <section className="rounded-xl bg-white p-6">
+      <main className="mx-auto max-w-2xl space-y-4 px-4 pb-24 pt-6 sm:space-y-6 sm:py-8">
+        <section className="rounded-xl bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-block rounded-full bg-[#EEF3F8] px-3 py-1 text-xs font-semibold text-[#12355B]">
@@ -218,23 +218,37 @@ export default async function PostDetailPage({
             </p>
           )}
 
-          <h1 className="mt-3 text-2xl font-semibold text-[#12355B]">
-            {from} → {to}
-          </h1>
+          {/* Connected ride-hailing style route */}
+          <div className="mt-4 flex items-stretch gap-3 rounded-xl border border-[#12355B]/15 bg-[#EEF3F8]/40 p-4">
+            <div className="flex flex-col items-center py-1" aria-hidden="true">
+              <span className="h-3 w-3 rounded-full border-2 border-[#12355B] bg-white" />
+              <span className="my-1 w-px flex-1 bg-[#12355B]/35" />
+              <span className="h-3 w-3 rounded-full bg-[#1B7F79]" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-2">
+              <h1 className="text-lg font-semibold leading-snug text-[#12355B]">
+                {from}
+              </h1>
+              <p className="text-lg font-semibold leading-snug text-[#12355B]">
+                {to}
+              </p>
+            </div>
+          </div>
 
-          <p className="mt-1 text-base text-[#0B1F33]">
-            {dateText}
-            {timeText ? ` • ${timeText}` : ""}
-          </p>
-
-          {amount != null && (
-            <p className="mt-2 text-xl font-semibold text-[#12355B]">
-              {displayPost.post_type === "truck"
-                ? t.minPriceLabel
-                : t.budgetLabel}
-              : {formatBdt(amount, lang)}
+          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-base font-semibold text-[#0B1F33]">
+              {dateText}
+              {timeText ? ` • ${timeText}` : ""}
             </p>
-          )}
+            {amount != null && (
+              <p className="text-xl font-semibold text-[#12355B]">
+                {displayPost.post_type === "truck"
+                  ? t.minPriceLabel
+                  : t.budgetLabel}
+                : {formatBdt(amount, lang)}
+              </p>
+            )}
+          </div>
 
           {mainPhotoUrl && (
             <img
@@ -244,13 +258,13 @@ export default async function PostDetailPage({
             />
           )}
 
-          <dl className="mt-4 space-y-2 border-t border-[#12355B]/10 pt-4 text-base">
+          <dl className="mt-4 divide-y divide-[#12355B]/10 border-t border-[#12355B]/10 text-base">
             {displayPost.post_type === "truck" ? (
               <>
                 {displayPost.truck_type && (
-                  <div>
-                    <dt className="inline font-semibold">{t.truckTypeLabel}: </dt>
-                    <dd className="inline">
+                  <div className="flex flex-wrap justify-between gap-2 py-3">
+                    <dt className="text-[#0B1F33]/80">{t.truckTypeLabel}</dt>
+                    <dd className="font-semibold text-[#0B1F33]">
                       {getTruckTypeLabel(displayPost.truck_type, lang)}
                       {displayPost.body_type
                         ? ` (${displayPost.body_type === "covered" ? t.bodyCovered : t.bodyOpen})`
@@ -259,9 +273,9 @@ export default async function PostDetailPage({
                   </div>
                 )}
                 {displayPost.capacity_tons != null && (
-                  <div>
-                    <dt className="inline font-semibold">{t.capacityLabel}: </dt>
-                    <dd className="inline">
+                  <div className="flex flex-wrap justify-between gap-2 py-3">
+                    <dt className="text-[#0B1F33]/80">{t.capacityLabel}</dt>
+                    <dd className="font-semibold text-[#0B1F33]">
                       {lang === "bn"
                         ? toBanglaDigits(displayPost.capacity_tons)
                         : displayPost.capacity_tons}{" "}
@@ -273,17 +287,17 @@ export default async function PostDetailPage({
             ) : (
               <>
                 {displayPost.cargo_type && (
-                  <div>
-                    <dt className="inline font-semibold">{t.cargoTypeLabel}: </dt>
-                    <dd className="inline">
+                  <div className="flex flex-wrap justify-between gap-2 py-3">
+                    <dt className="text-[#0B1F33]/80">{t.cargoTypeLabel}</dt>
+                    <dd className="font-semibold text-[#0B1F33]">
                       {getCargoTypeLabel(displayPost.cargo_type, lang)}
                     </dd>
                   </div>
                 )}
                 {displayPost.weight_tons != null && (
-                  <div>
-                    <dt className="inline font-semibold">{t.weightLabel}: </dt>
-                    <dd className="inline">
+                  <div className="flex flex-wrap justify-between gap-2 py-3">
+                    <dt className="text-[#0B1F33]/80">{t.weightLabel}</dt>
+                    <dd className="font-semibold text-[#0B1F33]">
                       {lang === "bn"
                         ? toBanglaDigits(displayPost.weight_tons)
                         : displayPost.weight_tons}{" "}
@@ -295,9 +309,13 @@ export default async function PostDetailPage({
             )}
 
             {displayPost.note && (
-              <div>
-                <dt className="inline font-semibold">{t.noteLabel}: </dt>
-                <dd className="inline">{displayPost.note}</dd>
+              <div className="py-3">
+                <dt className="text-sm font-semibold text-[#0B1F33]/80">
+                  {t.noteLabel}
+                </dt>
+                <dd className="mt-1 text-base text-[#0B1F33]">
+                  {displayPost.note}
+                </dd>
               </div>
             )}
           </dl>

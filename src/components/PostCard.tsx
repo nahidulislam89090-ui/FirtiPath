@@ -65,16 +65,50 @@ export function PostCard({
         )}
       </div>
 
-      <h3 className="mt-2 text-lg font-semibold text-[#0B1F33]">
-        {from} → {to}
-      </h3>
+      {/* Ride-hailing style vertical route */}
+      <div className="mt-3 flex items-stretch gap-3">
+        <div className="flex flex-col items-center py-1" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-[#12355B] bg-white" />
+          <span className="my-1 w-px flex-1 bg-[#12355B]/35" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#1B7F79]" />
+        </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-base font-semibold leading-snug text-[#0B1F33]">
+            {from}
+          </p>
+          <p className="text-base font-semibold leading-snug text-[#0B1F33]">
+            {to}
+          </p>
+        </div>
+      </div>
 
-      <p className="mt-1 text-base text-[#0B1F33]">
-        {dateText}
-        {timeText ? ` • ${timeText}` : ""}
-      </p>
-
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#12355B]/10 pt-3">
+        <div className="min-w-0">
+          <p className="text-base font-semibold text-[#0B1F33]">
+            {dateText}
+            {timeText ? ` • ${timeText}` : ""}
+          </p>
+          <p className="mt-0.5 text-sm text-[#0B1F33]/80">
+            {post.post_type === "truck" ? (
+              <>
+                {post.truck_type ? getTruckTypeLabel(post.truck_type, lang) : ""}
+                {post.body_type
+                  ? ` • ${post.body_type === "covered" ? t.bodyCovered : t.bodyOpen}`
+                  : ""}
+                {post.capacity_tons != null
+                  ? ` • ${lang === "bn" ? toBanglaDigits(post.capacity_tons) : post.capacity_tons} ${lang === "bn" ? "টন" : "ton"}`
+                  : ""}
+              </>
+            ) : (
+              <>
+                {post.cargo_type ? getCargoTypeLabel(post.cargo_type, lang) : ""}
+                {post.weight_tons != null
+                  ? ` • ${lang === "bn" ? toBanglaDigits(post.weight_tons) : post.weight_tons} ${lang === "bn" ? "টন" : "ton"}`
+                  : ""}
+              </>
+            )}
+          </p>
+        </div>
         {photoUrl && (
           <img
             src={photoUrl}
@@ -82,26 +116,6 @@ export function PostCard({
             className="h-14 w-14 shrink-0 rounded-[10px] object-cover"
           />
         )}
-        <p className="text-sm text-[#0B1F33]/80">
-          {post.post_type === "truck" ? (
-            <>
-              {post.truck_type ? getTruckTypeLabel(post.truck_type, lang) : ""}
-              {post.body_type
-                ? ` • ${post.body_type === "covered" ? t.bodyCovered : t.bodyOpen}`
-                : ""}
-              {post.capacity_tons != null
-                ? ` • ${lang === "bn" ? toBanglaDigits(post.capacity_tons) : post.capacity_tons} ${lang === "bn" ? "টন" : "ton"}`
-                : ""}
-            </>
-          ) : (
-            <>
-              {post.cargo_type ? getCargoTypeLabel(post.cargo_type, lang) : ""}
-              {post.weight_tons != null
-                ? ` • ${lang === "bn" ? toBanglaDigits(post.weight_tons) : post.weight_tons} ${lang === "bn" ? "টন" : "ton"}`
-                : ""}
-            </>
-          )}
-        </p>
       </div>
     </Link>
   );

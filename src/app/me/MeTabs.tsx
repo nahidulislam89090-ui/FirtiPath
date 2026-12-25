@@ -36,12 +36,12 @@ export interface MeBookingRow {
 function Badge({ status, lang }: { status: string; lang: Lang }) {
   const t = getMessages(lang);
   const labelMap: Record<string, string> = {
-    open: lang === "bn" ? "খোলা" : "Open",
+    open: t.statusOpen,
     booked: t.statusBooked,
     cancelled: t.statusCancelled,
     pending: t.statusPending,
     accepted: t.statusAccepted,
-    rejected: t.statusRejected,
+    rejected: t.statusOfferRejected,
     picked_up: t.statusPickedUp,
     in_transit: t.statusInTransit,
     delivered: t.statusDelivered,

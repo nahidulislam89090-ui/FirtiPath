@@ -56,7 +56,7 @@ function OfferStatusBadge({
   if (status === "rejected" || status === "cancelled") {
     return (
       <span className="inline-block rounded-full bg-[#D64545]/15 px-3 py-1 text-xs font-semibold text-[#D64545]">
-        {status === "rejected" ? t.statusRejected : t.statusCancelled}
+        {status === "rejected" ? t.statusOfferRejected : t.statusCancelled}
       </span>
     );
   }
@@ -295,7 +295,7 @@ export function OfferSection({
                     <p className="mt-1 text-sm text-[#0B1F33]">
                       {o.cargo_type ? getCargoTypeLabel(o.cargo_type, lang) : ""}
                       {o.weight_tons != null
-                        ? ` • ${lang === "bn" ? toBanglaDigits(o.weight_tons) : o.weight_tons} ${lang === "bn" ? "টন" : "ton"}`
+                        ? ` • ${lang === "bn" ? toBanglaDigits(o.weight_tons) : o.weight_tons} ${t.unitTon}`
                         : ""}
                     </p>
                   )}
@@ -431,7 +431,7 @@ export function OfferSection({
                   {lang === "bn"
                     ? toBanglaDigits(v.capacity_tons)
                     : v.capacity_tons}{" "}
-                  {lang === "bn" ? "টন" : "ton"})
+                  {t.unitTon})
                 </option>
               ))}
             </select>

@@ -41,7 +41,7 @@ export function DesktopNav({
 
   return (
     <nav
-      aria-label="Desktop navigation"
+      aria-label={t.navAriaDesktop}
       className="hidden items-center gap-1 md:flex"
     >
       {items.map((item) => (

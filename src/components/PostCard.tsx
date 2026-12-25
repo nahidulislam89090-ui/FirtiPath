@@ -96,14 +96,14 @@ export function PostCard({
                   ? ` • ${post.body_type === "covered" ? t.bodyCovered : t.bodyOpen}`
                   : ""}
                 {post.capacity_tons != null
-                  ? ` • ${lang === "bn" ? toBanglaDigits(post.capacity_tons) : post.capacity_tons} ${lang === "bn" ? "টন" : "ton"}`
+                  ? ` • ${lang === "bn" ? toBanglaDigits(post.capacity_tons) : post.capacity_tons} ${t.unitTon}`
                   : ""}
               </>
             ) : (
               <>
                 {post.cargo_type ? getCargoTypeLabel(post.cargo_type, lang) : ""}
                 {post.weight_tons != null
-                  ? ` • ${lang === "bn" ? toBanglaDigits(post.weight_tons) : post.weight_tons} ${lang === "bn" ? "টন" : "ton"}`
+                  ? ` • ${lang === "bn" ? toBanglaDigits(post.weight_tons) : post.weight_tons} ${t.unitTon}`
                   : ""}
               </>
             )}

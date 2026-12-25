@@ -279,7 +279,7 @@ export default async function PostDetailPage({
                       {lang === "bn"
                         ? toBanglaDigits(displayPost.capacity_tons)
                         : displayPost.capacity_tons}{" "}
-                      {lang === "bn" ? "টন" : "ton"}
+                      {t.unitTon}
                     </dd>
                   </div>
                 )}
@@ -301,7 +301,7 @@ export default async function PostDetailPage({
                       {lang === "bn"
                         ? toBanglaDigits(displayPost.weight_tons)
                         : displayPost.weight_tons}{" "}
-                      {lang === "bn" ? "টন" : "ton"}
+                      {t.unitTon}
                     </dd>
                   </div>
                 )}

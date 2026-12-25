@@ -296,7 +296,7 @@ export function AdminDashboard({
                         {lang === "bn"
                           ? toBanglaDigits(v.capacity_tons)
                           : v.capacity_tons}{" "}
-                        {lang === "bn" ? "টন" : "ton"}
+                        {t.unitTon}
                       </p>
                       <p className="mt-1 text-sm text-[#0B1F33]/75">
                         {v.owner_name} ({v.owner_phone})

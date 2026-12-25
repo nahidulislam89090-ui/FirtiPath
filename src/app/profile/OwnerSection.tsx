@@ -424,7 +424,7 @@ export function OwnerSection({
                     {lang === "bn"
                       ? toBanglaDigits(v.capacity_tons)
                       : v.capacity_tons}{" "}
-                    {lang === "bn" ? "টন" : "ton"}
+                    {t.unitTon}
                   </p>
                   {v.verification_status === "rejected" && v.rejection_reason && (
                     <p className="mt-1 text-sm font-semibold text-[#D64545]">

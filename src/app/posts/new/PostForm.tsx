@@ -256,7 +256,7 @@ export function PostForm({
                     {lang === "bn"
                       ? toBanglaDigits(v.capacity_tons)
                       : v.capacity_tons}{" "}
-                    {lang === "bn" ? "টন" : "ton"})
+                    {t.unitTon})
                   </option>
                 ))}
               </select>

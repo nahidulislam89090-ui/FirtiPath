@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hind_Siliguri } from "next/font/google";
+import { getMessages } from "@/lib/i18n";
 import { getServerLang } from "@/lib/i18n-server";
 import "./globals.css";
 
@@ -10,10 +11,14 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Firti Path",
-  description: "Return-trip truck matching marketplace for Bangladesh",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getServerLang();
+  const t = getMessages(lang);
+  return {
+    title: t.appName,
+    description: t.homeDesc,
+  };
+}
 
 export default async function RootLayout({
   children,

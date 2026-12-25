@@ -212,7 +212,7 @@ export function BookingActions({
                 {lang === "bn"
                   ? toBanglaDigits(existingRating.stars)
                   : existingRating.stars}{" "}
-                / {lang === "bn" ? "৫" : "5"}
+                / {lang === "bn" ? toBanglaDigits(5) : 5}
               </p>
               {existingRating.comment && <p>{existingRating.comment}</p>}
             </div>

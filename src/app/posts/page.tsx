@@ -141,7 +141,7 @@ export default async function PostsPage({
 
         {totalPages > 1 && (
           <nav
-            aria-label="Pagination"
+            aria-label={t.paginationAria}
             className="flex items-center justify-between gap-2 rounded-xl bg-white p-4"
           >
             {page > 1 ? (

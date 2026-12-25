@@ -41,7 +41,7 @@ export function BottomNav({
 
   return (
     <nav
-      aria-label="Mobile navigation"
+      aria-label={t.navAriaMobile}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[#12355B]/15 bg-white md:hidden"
     >
       <div className="mx-auto grid max-w-2xl grid-cols-4">

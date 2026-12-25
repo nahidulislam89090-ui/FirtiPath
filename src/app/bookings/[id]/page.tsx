@@ -152,7 +152,7 @@ export default async function BookingDetailPage({
                   {lang === "bn"
                     ? toBanglaDigits(booking.weight_tons)
                     : booking.weight_tons}{" "}
-                  {lang === "bn" ? "টন" : "ton"}
+                  {t.unitTon}
                 </dd>
               </div>
             )}

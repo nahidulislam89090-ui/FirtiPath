@@ -13,7 +13,7 @@ export default async function NotFoundPage() {
       <main className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
         <section className="rounded-xl bg-white p-4 sm:p-6">
           <h1 className="text-xl font-semibold text-[#12355B]">
-            {lang === "bn" ? "পৃষ্ঠাটি পাওয়া যায়নি" : "Page not found"}
+            {t.pageNotFound}
           </h1>
           <Link
             href="/"

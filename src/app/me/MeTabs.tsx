@@ -77,40 +77,50 @@ export function MeTabs({
   const [tab, setTab] = useState<"posts" | "offers" | "bookings">("posts");
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-xl bg-white p-6">
+    <div className="space-y-4 sm:space-y-6">
+      <section className="rounded-xl bg-white p-4 sm:p-6">
         <h1 className="text-xl font-semibold text-[#12355B]">{t.meTitle}</h1>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div
+          role="tablist"
+          aria-label={t.meTitle}
+          className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-[#EEF3F8] p-1"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "posts"}
             onClick={() => setTab("posts")}
-            className={`min-h-12 rounded-[10px] px-4 text-sm font-semibold ${
+            className={`min-h-12 rounded-[10px] px-2 text-sm font-semibold ${
               tab === "posts"
                 ? "bg-[#12355B] text-white"
-                : "border border-[#12355B]/20 bg-white text-[#12355B]"
+                : "bg-transparent text-[#12355B]"
             }`}
           >
             {t.meTabPosts} ({posts.length})
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "offers"}
             onClick={() => setTab("offers")}
-            className={`min-h-12 rounded-[10px] px-4 text-sm font-semibold ${
+            className={`min-h-12 rounded-[10px] px-2 text-sm font-semibold ${
               tab === "offers"
                 ? "bg-[#12355B] text-white"
-                : "border border-[#12355B]/20 bg-white text-[#12355B]"
+                : "bg-transparent text-[#12355B]"
             }`}
           >
             {t.meTabOffers} ({offers.length})
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "bookings"}
             onClick={() => setTab("bookings")}
-            className={`min-h-12 rounded-[10px] px-4 text-sm font-semibold ${
+            className={`min-h-12 rounded-[10px] px-2 text-sm font-semibold ${
               tab === "bookings"
                 ? "bg-[#12355B] text-white"
-                : "border border-[#12355B]/20 bg-white text-[#12355B]"
+                : "bg-transparent text-[#12355B]"
             }`}
           >
             {t.meTabBookings} ({bookings.length})
@@ -119,7 +129,7 @@ export function MeTabs({
       </section>
 
       {tab === "posts" && (
-        <section className="rounded-xl bg-white p-6">
+        <section className="rounded-xl bg-white p-4 sm:p-6">
           {posts.length === 0 ? (
             <p className="text-base text-[#0B1F33]/80">{t.meEmptyPosts}</p>
           ) : (
@@ -131,15 +141,30 @@ export function MeTabs({
                   className="block rounded-xl border border-[#12355B]/15 p-4 hover:border-[#12355B]/40"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-base font-semibold text-[#12355B]">
-                      {getDistrictLabel(p.from_district, lang)} →{" "}
-                      {getDistrictLabel(p.to_district, lang)}
-                    </span>
                     <Badge status={p.status} lang={lang} />
+                    {p.amount != null && (
+                      <span className="text-base font-semibold text-[#12355B]">
+                        {formatBdt(p.amount, lang)}
+                      </span>
+                    )}
                   </div>
-                  <p className="mt-1 text-sm text-[#0B1F33]">
+                  <div className="mt-2.5 flex items-stretch gap-3">
+                    <div className="flex flex-col items-center py-1" aria-hidden="true">
+                      <span className="h-2.5 w-2.5 rounded-full border-2 border-[#12355B] bg-white" />
+                      <span className="my-1 w-px flex-1 bg-[#12355B]/35" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#1B7F79]" />
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="text-base font-semibold text-[#0B1F33]">
+                        {getDistrictLabel(p.from_district, lang)}
+                      </p>
+                      <p className="text-base font-semibold text-[#0B1F33]">
+                        {getDistrictLabel(p.to_district, lang)}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-2 border-t border-[#12355B]/10 pt-2 text-sm text-[#0B1F33]/80">
                     {formatDateLabel(p.trip_date, lang)}
-                    {p.amount != null ? ` • ${formatBdt(p.amount, lang)}` : ""}
                   </p>
                 </Link>
               ))}
@@ -149,7 +174,7 @@ export function MeTabs({
       )}
 
       {tab === "offers" && (
-        <section className="rounded-xl bg-white p-6">
+        <section className="rounded-xl bg-white p-4 sm:p-6">
           {offers.length === 0 ? (
             <p className="text-base text-[#0B1F33]/80">{t.meEmptyOffers}</p>
           ) : (
@@ -161,7 +186,7 @@ export function MeTabs({
                   className="block rounded-xl border border-[#12355B]/15 p-4 hover:border-[#12355B]/40"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-base font-semibold text-[#12355B]">
+                    <span className="text-lg font-semibold text-[#12355B]">
                       {formatBdt(o.price, lang)}
                     </span>
                     <Badge status={o.status} lang={lang} />
@@ -177,7 +202,7 @@ export function MeTabs({
       )}
 
       {tab === "bookings" && (
-        <section className="rounded-xl bg-white p-6">
+        <section className="rounded-xl bg-white p-4 sm:p-6">
           {bookings.length === 0 ? (
             <p className="text-base text-[#0B1F33]/80">{t.meEmptyBookings}</p>
           ) : (
@@ -189,12 +214,12 @@ export function MeTabs({
                   className="block rounded-xl border border-[#12355B]/15 p-4 hover:border-[#12355B]/40"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-base font-semibold text-[#12355B]">
+                    <span className="text-lg font-semibold text-[#12355B]">
                       {formatBdt(b.price, lang)}
                     </span>
                     <Badge status={b.status} lang={lang} />
                   </div>
-                  <p className="mt-1 text-sm text-[#0B1F33]">
+                  <p className="mt-1 text-sm text-[#0B1F33]/85">
                     {formatDateLabel(b.trip_date, lang)} • {b.counterpart_name}
                   </p>
                 </Link>

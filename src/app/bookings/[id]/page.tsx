@@ -91,8 +91,8 @@ export default async function BookingDetailPage({
   return (
     <div className="min-h-dvh bg-[#EEF3F8]">
       <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8 space-y-6">
-        <section className="rounded-xl bg-white p-6">
+      <main className="mx-auto max-w-2xl space-y-4 px-4 pb-24 pt-6 sm:space-y-6 sm:py-8">
+        <section className="rounded-xl bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="text-xl font-semibold text-[#12355B]">
               {t.bookingTitle}
@@ -121,32 +121,34 @@ export default async function BookingDetailPage({
             </p>
           )}
 
-          <dl className="mt-4 space-y-2 text-base">
-            <div>
-              <dt className="inline font-semibold">{t.agreedPriceLabel}: </dt>
-              <dd className="inline font-semibold text-[#12355B]">
+          <dl className="mt-4 divide-y divide-[#12355B]/10 border-t border-[#12355B]/10 text-base">
+            <div className="flex flex-wrap justify-between gap-2 py-3">
+              <dt className="text-[#0B1F33]/80">{t.agreedPriceLabel}</dt>
+              <dd className="font-semibold text-[#12355B]">
                 {formatBdt(Number(booking.price), lang)}
               </dd>
             </div>
-            <p className="text-sm text-[#0B1F33]/80">{t.cashOnDelivery}</p>
-            <div>
-              <dt className="inline font-semibold">{t.dateLabel}: </dt>
-              <dd className="inline">
+            <div className="py-2 text-sm text-[#0B1F33]/80">
+              {t.cashOnDelivery}
+            </div>
+            <div className="flex flex-wrap justify-between gap-2 py-3">
+              <dt className="text-[#0B1F33]/80">{t.dateLabel}</dt>
+              <dd className="font-semibold text-[#0B1F33]">
                 {formatDateLabel(booking.trip_date, lang)}
               </dd>
             </div>
             {booking.cargo_type && (
-              <div>
-                <dt className="inline font-semibold">{t.cargoTypeLabel}: </dt>
-                <dd className="inline">
+              <div className="flex flex-wrap justify-between gap-2 py-3">
+                <dt className="text-[#0B1F33]/80">{t.cargoTypeLabel}</dt>
+                <dd className="font-semibold text-[#0B1F33]">
                   {getCargoTypeLabel(booking.cargo_type, lang)}
                 </dd>
               </div>
             )}
             {booking.weight_tons != null && (
-              <div>
-                <dt className="inline font-semibold">{t.weightLabel}: </dt>
-                <dd className="inline">
+              <div className="flex flex-wrap justify-between gap-2 py-3">
+                <dt className="text-[#0B1F33]/80">{t.weightLabel}</dt>
+                <dd className="font-semibold text-[#0B1F33]">
                   {lang === "bn"
                     ? toBanglaDigits(booking.weight_tons)
                     : booking.weight_tons}{" "}
@@ -170,7 +172,7 @@ export default async function BookingDetailPage({
         />
 
         {contacts && (
-          <section className="rounded-xl bg-white p-6">
+          <section className="rounded-xl bg-white p-4 sm:p-6">
             <h2 className="text-lg font-semibold text-[#12355B]">
               {t.contactsTitle}
             </h2>
@@ -243,7 +245,7 @@ export default async function BookingDetailPage({
         )}
 
         {events && events.length > 0 && (
-          <section className="rounded-xl bg-white p-6">
+          <section className="rounded-xl bg-white p-4 sm:p-6">
             <h2 className="text-lg font-semibold text-[#12355B]">
               {t.timelineTitle}
             </h2>

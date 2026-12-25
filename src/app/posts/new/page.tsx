@@ -39,8 +39,8 @@ export default async function NewPostPage({
     return (
       <div className="min-h-dvh bg-[#EEF3F8]">
         <AppHeader lang={lang} />
-        <main className="mx-auto max-w-2xl px-4 py-8">
-          <section className="rounded-xl bg-white p-6">
+        <main className="mx-auto max-w-2xl px-4 pb-24 pt-6 sm:py-8">
+          <section className="rounded-xl bg-white p-4 sm:p-6">
             <p className="text-base font-semibold text-[#D64545]">
               {t.blockedNotice}
             </p>
@@ -65,8 +65,8 @@ export default async function NewPostPage({
     return (
       <div className="min-h-dvh bg-[#EEF3F8]">
         <AppHeader lang={lang} />
-        <main className="mx-auto max-w-2xl px-4 py-8">
-          <section className="rounded-xl bg-white p-6">
+        <main className="mx-auto max-w-2xl px-4 pb-24 pt-6 sm:py-8">
+          <section className="rounded-xl bg-white p-4 sm:p-6">
             <p className="text-base text-[#0B1F33]">
               {requestedType === "truck"
                 ? t.onlyOwnerCanPostTruck
@@ -112,7 +112,7 @@ export default async function NewPostPage({
   return (
     <div className="min-h-dvh bg-[#EEF3F8]">
       <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8">
+      <main className="mx-auto max-w-2xl px-4 pb-24 pt-6 sm:py-8">
         <PostForm
           lang={lang}
           role={me.role as "owner" | "customer"}

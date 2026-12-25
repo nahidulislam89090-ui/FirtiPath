@@ -96,7 +96,7 @@ export default async function ProfilePage() {
   return (
     <div className="min-h-dvh bg-[#EEF3F8]">
       <AppHeader lang={lang} />
-      <main className="mx-auto max-w-2xl px-4 py-8">
+      <main className="mx-auto max-w-2xl px-4 pb-24 pt-6 sm:py-8">
         <ProfileForm
           lang={lang}
           phone={profile.phone}

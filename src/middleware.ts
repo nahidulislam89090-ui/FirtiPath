@@ -33,7 +33,8 @@ export async function middleware(request: NextRequest) {
   const isProtected =
     pathname.startsWith("/profile") ||
     pathname.startsWith("/onboarding") ||
-    pathname.startsWith("/admin");
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/posts/new");
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone();

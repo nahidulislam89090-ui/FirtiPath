@@ -62,3 +62,29 @@ export function getDocTypeLabel(docType: DocType, lang: "bn" | "en"): string {
 export function normalizePlate(raw: string): string {
   return raw.trim().replace(/\s+/g, " ").toUpperCase();
 }
+
+export interface CargoTypeOption {
+  code: string;
+  bn: string;
+  en: string;
+}
+
+export const CARGO_TYPES: CargoTypeOption[] = [
+  { code: "agriculture", bn: "কৃষিপণ্য", en: "Agricultural produce" },
+  { code: "garments", bn: "গার্মেন্টস", en: "Garments" },
+  { code: "construction", bn: "নির্মাণ সামগ্রী", en: "Construction material" },
+  { code: "furniture", bn: "আসবাবপত্র ও বাসা বদল", en: "Furniture & household" },
+  { code: "electronics", bn: "ইলেকট্রনিক্স", en: "Electronics" },
+  { code: "packaged", bn: "প্যাকেটজাত পণ্য", en: "Packaged goods" },
+  { code: "other", bn: "অন্যান্য", en: "Other" },
+];
+
+export function isValidCargoType(code: string): boolean {
+  return CARGO_TYPES.some((c) => c.code === code);
+}
+
+export function getCargoTypeLabel(code: string, lang: "bn" | "en"): string {
+  const found = CARGO_TYPES.find((c) => c.code === code);
+  if (!found) return code;
+  return lang === "bn" ? found.bn : found.en;
+}

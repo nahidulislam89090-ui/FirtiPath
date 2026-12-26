@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { containsPhoneNumber } from "@/lib/dates";
+import { normalizeBdPhone } from "@/lib/digits";
 
 export type BookingActionResult = {
   ok: boolean;
@@ -23,22 +24,38 @@ export async function saveBookingDetails(
 
   const pickupAddress = String(formData.get("pickup_address") ?? "").trim();
   const dropAddress = String(formData.get("drop_address") ?? "").trim();
-  const pickupContact = String(formData.get("pickup_contact") ?? "").trim();
-  const dropContact = String(formData.get("drop_contact") ?? "").trim();
+  const pickupContactName = String(formData.get("pickup_contact_name") ?? "").trim();
+  const pickupContactPhoneRaw = String(formData.get("pickup_contact_phone") ?? "").trim();
+  const dropContactName = String(formData.get("drop_contact_name") ?? "").trim();
+  const dropContactPhoneRaw = String(formData.get("drop_contact_phone") ?? "").trim();
 
-  if (!pickupAddress || !dropAddress || !pickupContact || !dropContact) {
+  if (!pickupAddress || !dropAddress || !pickupContactName || !dropContactName || !pickupContactPhoneRaw || !dropContactPhoneRaw) {
     return { ok: false, error: "addresses_required" };
+  }
+  if (pickupContactName.length < 2 || pickupContactName.length > 60 || dropContactName.length < 2 || dropContactName.length > 60) {
+    return { ok: false, error: "contact_name" };
+  }
+  const pickupContactPhone = normalizeBdPhone(pickupContactPhoneRaw);
+  const dropContactPhone = normalizeBdPhone(dropContactPhoneRaw);
+  if (!pickupContactPhone || !dropContactPhone) {
+    return { ok: false, error: "contact_phone" };
   }
 
   const { error } = await supabase.rpc("update_booking_details", {
     p_booking_id: bookingId,
     p_pickup_address: pickupAddress,
     p_drop_address: dropAddress,
-    p_pickup_contact: pickupContact,
-    p_drop_contact: dropContact,
+    p_pickup_contact_name: pickupContactName,
+    p_pickup_contact_phone: pickupContactPhone,
+    p_drop_contact_name: dropContactName,
+    p_drop_contact_phone: dropContactPhone,
   });
 
-  if (error) return { ok: false, error: "save" };
+  if (error) {
+    if (error.message.includes("Contact name")) return { ok: false, error: "contact_name" };
+    if (error.message.includes("mobile number")) return { ok: false, error: "contact_phone" };
+    return { ok: false, error: "save" };
+  }
 
   revalidatePath(`/bookings/${bookingId}`);
   return { ok: true, error: null };

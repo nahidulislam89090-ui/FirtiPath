@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CARGO_TYPES, getCargoTypeLabel, getTruckTypeLabel } from "@/lib/constants";
 import { containsPhoneNumber, formatBdt } from "@/lib/dates";
-import { toAsciiDigits, toBanglaDigits } from "@/lib/digits";
+import { normalizeBdPhone, toAsciiDigits, toBanglaDigits } from "@/lib/digits";
 import { getDistrictLabel } from "@/lib/districts";
 import { getMessages, type Lang } from "@/lib/i18n";
 import { acceptOffer, cancelOffer, rejectOffer, submitOffer } from "./offer-actions";
@@ -100,8 +100,10 @@ export function OfferSection({
   const [weightTons, setWeightTons] = useState("");
   const [pickupAddress, setPickupAddress] = useState("");
   const [dropAddress, setDropAddress] = useState("");
-  const [pickupContact, setPickupContact] = useState("");
-  const [dropContact, setDropContact] = useState("");
+  const [pickupContactName, setPickupContactName] = useState("");
+  const [pickupContactPhone, setPickupContactPhone] = useState("");
+  const [dropContactName, setDropContactName] = useState("");
+  const [dropContactPhone, setDropContactPhone] = useState("");
   const [vehicleId, setVehicleId] = useState(verifiedVehicles[0]?.id ?? "");
   const [note, setNote] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -148,21 +150,30 @@ export function OfferSection({
         setError(t.offerCapacityErr);
         return;
       }
-      if (
-        !pickupAddress.trim() ||
-        !dropAddress.trim() ||
-        !pickupContact.trim() ||
-        !dropContact.trim()
-      ) {
+      const pName = pickupContactName.trim();
+      const dName = dropContactName.trim();
+      if (!pickupAddress.trim() || !dropAddress.trim() || !pName || !dName) {
         setError(t.addressesRequiredErr);
+        return;
+      }
+      if (pName.length < 2 || pName.length > 60 || dName.length < 2 || dName.length > 60) {
+        setError(t.contactNameInvalid);
+        return;
+      }
+      const pPhone = normalizeBdPhone(pickupContactPhone);
+      const dPhone = normalizeBdPhone(dropContactPhone);
+      if (!pPhone || !dPhone) {
+        setError(t.contactPhoneInvalid);
         return;
       }
       fd.set("cargo_type", cargoType);
       fd.set("weight_tons", String(w));
       fd.set("pickup_address", pickupAddress.trim());
       fd.set("drop_address", dropAddress.trim());
-      fd.set("pickup_contact", pickupContact.trim());
-      fd.set("drop_contact", dropContact.trim());
+      fd.set("pickup_contact_name", pName);
+      fd.set("pickup_contact_phone", pPhone);
+      fd.set("drop_contact_name", dName);
+      fd.set("drop_contact_phone", dPhone);
     } else {
       if (!vehicleId) {
         setError(t.noVerifiedTrucksWarn);
@@ -181,6 +192,8 @@ export function OfferSection({
         else if (res.error === "already_pending") setError(t.offerAlreadyPending);
         else if (res.error === "post_closed") setError(t.offerPostClosed);
         else if (res.error === "addresses_required") setError(t.addressesRequiredErr);
+        else if (res.error === "contact_name") setError(t.contactNameInvalid);
+        else if (res.error === "contact_phone") setError(t.contactPhoneInvalid);
         else if (res.error === "unverified") setError(t.noVerifiedTrucksWarn);
         else if (res.error === "auth") router.replace("/login");
         else setError(t.saveError);
@@ -495,20 +508,40 @@ export function OfferSection({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="pickup_contact"
-                className="block text-sm font-semibold text-[#0B1F33]"
-              >
-                {t.pickupContactLabel}
-              </label>
-              <input
-                id="pickup_contact"
-                type="text"
-                value={pickupContact}
-                onChange={(e) => setPickupContact(e.target.value)}
-                className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-              />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="pickup_contact_name"
+                  className="block text-sm font-semibold text-[#0B1F33]"
+                >
+                  {t.pickupContactNameLabel}
+                </label>
+                <input
+                  id="pickup_contact_name"
+                  type="text"
+                  maxLength={60}
+                  value={pickupContactName}
+                  onChange={(e) => setPickupContactName(e.target.value)}
+                  className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="pickup_contact_phone"
+                  className="block text-sm font-semibold text-[#0B1F33]"
+                >
+                  {t.pickupContactPhoneLabel}
+                </label>
+                <input
+                  id="pickup_contact_phone"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder={t.phoneHint}
+                  value={pickupContactPhone}
+                  onChange={(e) => setPickupContactPhone(e.target.value)}
+                  className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+                />
+              </div>
             </div>
 
             <div>
@@ -527,20 +560,40 @@ export function OfferSection({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="drop_contact"
-                className="block text-sm font-semibold text-[#0B1F33]"
-              >
-                {t.dropContactLabel}
-              </label>
-              <input
-                id="drop_contact"
-                type="text"
-                value={dropContact}
-                onChange={(e) => setDropContact(e.target.value)}
-                className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-              />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="drop_contact_name"
+                  className="block text-sm font-semibold text-[#0B1F33]"
+                >
+                  {t.dropContactNameLabel}
+                </label>
+                <input
+                  id="drop_contact_name"
+                  type="text"
+                  maxLength={60}
+                  value={dropContactName}
+                  onChange={(e) => setDropContactName(e.target.value)}
+                  className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="drop_contact_phone"
+                  className="block text-sm font-semibold text-[#0B1F33]"
+                >
+                  {t.dropContactPhoneLabel}
+                </label>
+                <input
+                  id="drop_contact_phone"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder={t.phoneHint}
+                  value={dropContactPhone}
+                  onChange={(e) => setDropContactPhone(e.target.value)}
+                  className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+                />
+              </div>
             </div>
           </>
         )}

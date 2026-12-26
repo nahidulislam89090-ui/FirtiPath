@@ -74,8 +74,8 @@ export default async function BookingDetailPage({
   const missingDetails =
     !contacts?.pickup_address ||
     !contacts?.drop_address ||
-    !contacts?.pickup_contact ||
-    !contacts?.drop_contact;
+    !contacts?.pickup_contact_name ||
+    !contacts?.drop_contact_name;
 
   const statusLabels: Record<string, string> = {
     accepted: t.statusAccepted,
@@ -202,32 +202,75 @@ export default async function BookingDetailPage({
                   </p>
                 )
               ) : (
-                <>
+                <div className="mt-3 space-y-3 border-t border-[#12355B]/10 pt-3">
                   <div>
-                    <dt className="inline font-semibold">
-                      {t.pickupAddressLabel}:{" "}
+                    <dt className="text-sm text-[#0B1F33]/80">
+                      {t.pickupAddressLabel}
                     </dt>
-                    <dd className="inline">{contacts.pickup_address}</dd>
+                    <dd className="font-semibold text-[#0B1F33]">
+                      {contacts.pickup_address}
+                    </dd>
                   </div>
-                  <div>
-                    <dt className="inline font-semibold">
-                      {t.pickupContactLabel}:{" "}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <dt className="text-sm text-[#0B1F33]/80">
+                        {t.pickupContactNameLabel}
+                      </dt>
+                      <dd className="font-semibold text-[#0B1F33]">
+                        {contacts.pickup_contact_name}
+                      </dd>
+                      {contacts.pickup_contact_phone && (
+                        <dd className="text-base text-[#0B1F33]">
+                          {lang === "bn"
+                            ? toBanglaDigits(contacts.pickup_contact_phone)
+                            : contacts.pickup_contact_phone}
+                        </dd>
+                      )}
+                    </div>
+                    {contacts.pickup_contact_phone && (
+                      <a
+                        href={`tel:${contacts.pickup_contact_phone.replace(/[^\d+]/g, "")}`}
+                        className="inline-flex min-h-12 items-center rounded-xl border border-[#1B7F79] bg-white px-4 text-sm font-semibold text-[#1B7F79]"
+                      >
+                        {t.callBtn}
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="border-t border-[#12355B]/10 pt-3">
+                    <dt className="text-sm text-[#0B1F33]/80">
+                      {t.dropAddressLabel}
                     </dt>
-                    <dd className="inline">{contacts.pickup_contact}</dd>
+                    <dd className="font-semibold text-[#0B1F33]">
+                      {contacts.drop_address}
+                    </dd>
                   </div>
-                  <div>
-                    <dt className="inline font-semibold">
-                      {t.dropAddressLabel}:{" "}
-                    </dt>
-                    <dd className="inline">{contacts.drop_address}</dd>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <dt className="text-sm text-[#0B1F33]/80">
+                        {t.dropContactNameLabel}
+                      </dt>
+                      <dd className="font-semibold text-[#0B1F33]">
+                        {contacts.drop_contact_name}
+                      </dd>
+                      {contacts.drop_contact_phone && (
+                        <dd className="text-base text-[#0B1F33]">
+                          {lang === "bn"
+                            ? toBanglaDigits(contacts.drop_contact_phone)
+                            : contacts.drop_contact_phone}
+                        </dd>
+                      )}
+                    </div>
+                    {contacts.drop_contact_phone && (
+                      <a
+                        href={`tel:${contacts.drop_contact_phone.replace(/[^\d+]/g, "")}`}
+                        className="inline-flex min-h-12 items-center rounded-xl border border-[#1B7F79] bg-white px-4 text-sm font-semibold text-[#1B7F79]"
+                      >
+                        {t.callBtn}
+                      </a>
+                    )}
                   </div>
-                  <div>
-                    <dt className="inline font-semibold">
-                      {t.dropContactLabel}:{" "}
-                    </dt>
-                    <dd className="inline">{contacts.drop_contact}</dd>
-                  </div>
-                </>
+                </div>
               )}
             </dl>
 
@@ -237,8 +280,10 @@ export default async function BookingDetailPage({
                 bookingId={id}
                 initialPickupAddress={contacts.pickup_address ?? ""}
                 initialDropAddress={contacts.drop_address ?? ""}
-                initialPickupContact={contacts.pickup_contact ?? ""}
-                initialDropContact={contacts.drop_contact ?? ""}
+                initialPickupContactName={contacts.pickup_contact_name ?? ""}
+                initialPickupContactPhone={contacts.pickup_contact_phone ?? ""}
+                initialDropContactName={contacts.drop_contact_name ?? ""}
+                initialDropContactPhone={contacts.drop_contact_phone ?? ""}
               />
             )}
           </section>

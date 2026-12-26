@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isValidCargoType } from "@/lib/constants";
 import { containsPhoneNumber } from "@/lib/dates";
-import { toAsciiDigits } from "@/lib/digits";
+import { toAsciiDigits, normalizeBdPhone } from "@/lib/digits";
 
 export type OfferActionResult = {
   ok: boolean;
@@ -51,13 +51,23 @@ export async function submitOffer(formData: FormData): Promise<OfferActionResult
     const weightTons = parseWeight(String(formData.get("weight_tons") ?? ""));
     const pickupAddress = String(formData.get("pickup_address") ?? "").trim();
     const dropAddress = String(formData.get("drop_address") ?? "").trim();
-    const pickupContact = String(formData.get("pickup_contact") ?? "").trim();
-    const dropContact = String(formData.get("drop_contact") ?? "").trim();
+    const pickupContactName = String(formData.get("pickup_contact_name") ?? "").trim();
+    const pickupContactPhoneRaw = String(formData.get("pickup_contact_phone") ?? "").trim();
+    const dropContactName = String(formData.get("drop_contact_name") ?? "").trim();
+    const dropContactPhoneRaw = String(formData.get("drop_contact_phone") ?? "").trim();
 
     if (!isValidCargoType(cargoType)) return { ok: false, error: "cargo_type" };
     if (weightTons === null) return { ok: false, error: "weight_range" };
-    if (!pickupAddress || !dropAddress || !pickupContact || !dropContact) {
+    if (!pickupAddress || !dropAddress || !pickupContactName || !dropContactName || !pickupContactPhoneRaw || !dropContactPhoneRaw) {
       return { ok: false, error: "addresses_required" };
+    }
+    if (pickupContactName.length < 2 || pickupContactName.length > 60 || dropContactName.length < 2 || dropContactName.length > 60) {
+      return { ok: false, error: "contact_name" };
+    }
+    const pickupContactPhone = normalizeBdPhone(pickupContactPhoneRaw);
+    const dropContactPhone = normalizeBdPhone(dropContactPhoneRaw);
+    if (!pickupContactPhone || !dropContactPhone) {
+      return { ok: false, error: "contact_phone" };
     }
 
     const { error } = await supabase.from("offers").insert({
@@ -68,8 +78,10 @@ export async function submitOffer(formData: FormData): Promise<OfferActionResult
       weight_tons: weightTons,
       pickup_address: pickupAddress,
       drop_address: dropAddress,
-      pickup_contact: pickupContact,
-      drop_contact: dropContact,
+      pickup_contact_name: pickupContactName,
+      pickup_contact_phone: pickupContactPhone,
+      drop_contact_name: dropContactName,
+      drop_contact_phone: dropContactPhone,
       note,
     });
 
@@ -78,6 +90,8 @@ export async function submitOffer(formData: FormData): Promise<OfferActionResult
       if (error.message.includes("minimum price")) return { ok: false, error: "below_min" };
       if (error.message.includes("capacity")) return { ok: false, error: "capacity" };
       if (error.message.includes("Phone numbers")) return { ok: false, error: "note_phone" };
+      if (error.message.includes("Contact name")) return { ok: false, error: "contact_name" };
+      if (error.message.includes("mobile number")) return { ok: false, error: "contact_phone" };
       if (error.message.includes("open posts")) return { ok: false, error: "post_closed" };
       return { ok: false, error: "save" };
     }

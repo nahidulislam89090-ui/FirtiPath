@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { normalizeBdPhone } from "@/lib/digits";
 import { getMessages, type Lang } from "@/lib/i18n";
 import { saveBookingDetails } from "./actions";
 
@@ -10,23 +11,29 @@ export function BookingDetailsForm({
   bookingId,
   initialPickupAddress,
   initialDropAddress,
-  initialPickupContact,
-  initialDropContact,
+  initialPickupContactName,
+  initialPickupContactPhone,
+  initialDropContactName,
+  initialDropContactPhone,
 }: {
   lang: Lang;
   bookingId: string;
   initialPickupAddress: string;
   initialDropAddress: string;
-  initialPickupContact: string;
-  initialDropContact: string;
+  initialPickupContactName: string;
+  initialPickupContactPhone: string;
+  initialDropContactName: string;
+  initialDropContactPhone: string;
 }) {
   const t = getMessages(lang);
   const router = useRouter();
 
   const [pickupAddress, setPickupAddress] = useState(initialPickupAddress);
   const [dropAddress, setDropAddress] = useState(initialDropAddress);
-  const [pickupContact, setPickupContact] = useState(initialPickupContact);
-  const [dropContact, setDropContact] = useState(initialDropContact);
+  const [pickupContactName, setPickupContactName] = useState(initialPickupContactName);
+  const [pickupContactPhone, setPickupContactPhone] = useState(initialPickupContactPhone);
+  const [dropContactName, setDropContactName] = useState(initialDropContactName);
+  const [dropContactPhone, setDropContactPhone] = useState(initialDropContactPhone);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -37,13 +44,20 @@ export function BookingDetailsForm({
     setError(null);
     setSaved(false);
 
-    if (
-      !pickupAddress.trim() ||
-      !dropAddress.trim() ||
-      !pickupContact.trim() ||
-      !dropContact.trim()
-    ) {
+    const pName = pickupContactName.trim();
+    const dName = dropContactName.trim();
+    if (!pickupAddress.trim() || !dropAddress.trim() || !pName || !dName) {
       setError(t.addressesRequiredErr);
+      return;
+    }
+    if (pName.length < 2 || pName.length > 60 || dName.length < 2 || dName.length > 60) {
+      setError(t.contactNameInvalid);
+      return;
+    }
+    const pPhone = normalizeBdPhone(pickupContactPhone);
+    const dPhone = normalizeBdPhone(dropContactPhone);
+    if (!pPhone || !dPhone) {
+      setError(t.contactPhoneInvalid);
       return;
     }
 
@@ -52,16 +66,17 @@ export function BookingDetailsForm({
       const fd = new FormData();
       fd.set("pickup_address", pickupAddress.trim());
       fd.set("drop_address", dropAddress.trim());
-      fd.set("pickup_contact", pickupContact.trim());
-      fd.set("drop_contact", dropContact.trim());
+      fd.set("pickup_contact_name", pName);
+      fd.set("pickup_contact_phone", pPhone);
+      fd.set("drop_contact_name", dName);
+      fd.set("drop_contact_phone", dPhone);
 
       const res = await saveBookingDetails(bookingId, fd);
       if (!res.ok) {
-        setError(
-          res.error === "addresses_required"
-            ? t.addressesRequiredErr
-            : t.saveError
-        );
+        if (res.error === "addresses_required") setError(t.addressesRequiredErr);
+        else if (res.error === "contact_name") setError(t.contactNameInvalid);
+        else if (res.error === "contact_phone") setError(t.contactPhoneInvalid);
+        else setError(t.saveError);
         return;
       }
       setSaved(true);
@@ -90,17 +105,34 @@ export function BookingDetailsForm({
         />
       </div>
 
-      <div>
-        <label htmlFor="bk_pickup_contact" className="block text-sm font-semibold text-[#0B1F33]">
-          {t.pickupContactLabel}
-        </label>
-        <input
-          id="bk_pickup_contact"
-          type="text"
-          value={pickupContact}
-          onChange={(e) => setPickupContact(e.target.value)}
-          className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-        />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="bk_pickup_contact_name" className="block text-sm font-semibold text-[#0B1F33]">
+            {t.pickupContactNameLabel}
+          </label>
+          <input
+            id="bk_pickup_contact_name"
+            type="text"
+            maxLength={60}
+            value={pickupContactName}
+            onChange={(e) => setPickupContactName(e.target.value)}
+            className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+          />
+        </div>
+        <div>
+          <label htmlFor="bk_pickup_contact_phone" className="block text-sm font-semibold text-[#0B1F33]">
+            {t.pickupContactPhoneLabel}
+          </label>
+          <input
+            id="bk_pickup_contact_phone"
+            type="tel"
+            inputMode="tel"
+            placeholder={t.phoneHint}
+            value={pickupContactPhone}
+            onChange={(e) => setPickupContactPhone(e.target.value)}
+            className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+          />
+        </div>
       </div>
 
       <div>
@@ -116,17 +148,34 @@ export function BookingDetailsForm({
         />
       </div>
 
-      <div>
-        <label htmlFor="bk_drop_contact" className="block text-sm font-semibold text-[#0B1F33]">
-          {t.dropContactLabel}
-        </label>
-        <input
-          id="bk_drop_contact"
-          type="text"
-          value={dropContact}
-          onChange={(e) => setDropContact(e.target.value)}
-          className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
-        />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="bk_drop_contact_name" className="block text-sm font-semibold text-[#0B1F33]">
+            {t.dropContactNameLabel}
+          </label>
+          <input
+            id="bk_drop_contact_name"
+            type="text"
+            maxLength={60}
+            value={dropContactName}
+            onChange={(e) => setDropContactName(e.target.value)}
+            className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+          />
+        </div>
+        <div>
+          <label htmlFor="bk_drop_contact_phone" className="block text-sm font-semibold text-[#0B1F33]">
+            {t.dropContactPhoneLabel}
+          </label>
+          <input
+            id="bk_drop_contact_phone"
+            type="tel"
+            inputMode="tel"
+            placeholder={t.phoneHint}
+            value={dropContactPhone}
+            onChange={(e) => setDropContactPhone(e.target.value)}
+            className="mt-2 h-12 w-full rounded-[10px] border border-[#12355B]/25 bg-white px-4 text-base text-[#0B1F33]"
+          />
+        </div>
       </div>
 
       {error && (

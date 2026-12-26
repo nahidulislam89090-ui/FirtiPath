@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
@@ -43,7 +43,9 @@ async function createTestDb(): Promise<PGlite> {
     CREATE TABLE storage.buckets (
       id text PRIMARY KEY,
       name text NOT NULL,
-      public boolean NOT NULL DEFAULT false
+      public boolean NOT NULL DEFAULT false,
+      file_size_limit bigint,
+      allowed_mime_types text[]
     );
     CREATE TABLE storage.objects (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -65,37 +67,43 @@ async function createTestDb(): Promise<PGlite> {
     GRANT USAGE ON SCHEMA storage TO anon, authenticated, service_role;
   `);
 
-  const migrationPath = resolve(
-    process.cwd(),
-    "supabase/migrations/20261224000001_initial_schema.sql"
-  );
-  const migrationSql = readFileSync(migrationPath, "utf8");
-  await db.exec(migrationSql);
+  const migrationsDir = resolve(process.cwd(), "supabase/migrations");
+  const migrationFiles = readdirSync(migrationsDir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
 
-  // Grant table/storage DML so RLS policies (not missing grants) decide access
-  await db.exec(`
-    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated, service_role;
-    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auth TO service_role;
-    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA storage TO service_role;
-    GRANT SELECT ON public.posts TO anon;
-    GRANT SELECT ON public.public_vehicles TO anon, authenticated;
-    GRANT SELECT ON public.public_profiles TO authenticated;
-    GRANT SELECT ON public.post_offers TO authenticated;
-    GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
-    GRANT SELECT ON storage.objects TO anon;
-    REVOKE ALL ON public.users FROM anon;
-    REVOKE ALL ON public.vehicles FROM anon;
-    REVOKE ALL ON public.documents FROM anon;
-    REVOKE ALL ON public.offers FROM anon;
-    REVOKE ALL ON public.bookings FROM anon;
-    REVOKE ALL ON public.booking_events FROM anon;
-    REVOKE ALL ON public.ratings FROM anon;
-    REVOKE ALL ON public.notifications FROM anon;
-    REVOKE ALL ON public.public_profiles FROM anon;
-    REVOKE ALL ON public.post_offers FROM anon;
-    REVOKE ALL ON public.public_vehicles FROM PUBLIC;
-    GRANT SELECT ON public.public_vehicles TO anon, authenticated;
-  `);
+  for (const file of migrationFiles) {
+    const sql = readFileSync(resolve(migrationsDir, file), "utf8");
+    await db.exec(sql);
+
+    // Apply baseline Supabase-style table/storage grants immediately after the
+    // initial schema so later migrations' REVOKE/GRANT rules stay authoritative.
+    if (file === "20261224000001_initial_schema.sql") {
+      await db.exec(`
+        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated, service_role;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auth TO service_role;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA storage TO service_role;
+        GRANT SELECT ON public.posts TO anon;
+        GRANT SELECT ON public.public_vehicles TO anon, authenticated;
+        GRANT SELECT ON public.public_profiles TO authenticated;
+        GRANT SELECT ON public.post_offers TO authenticated;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
+        GRANT SELECT ON storage.objects TO anon;
+        REVOKE ALL ON public.users FROM anon;
+        REVOKE ALL ON public.vehicles FROM anon;
+        REVOKE ALL ON public.documents FROM anon;
+        REVOKE ALL ON public.offers FROM anon;
+        REVOKE ALL ON public.bookings FROM anon;
+        REVOKE ALL ON public.booking_events FROM anon;
+        REVOKE ALL ON public.ratings FROM anon;
+        REVOKE ALL ON public.notifications FROM anon;
+        REVOKE ALL ON public.public_profiles FROM anon;
+        REVOKE ALL ON public.post_offers FROM anon;
+        REVOKE ALL ON public.public_vehicles FROM PUBLIC;
+        GRANT SELECT ON public.public_vehicles TO anon, authenticated;
+      `);
+    }
+  }
 
   return db;
 }
@@ -442,10 +450,18 @@ async function runTests() {
   });
 
   // ------------------------------------------------------------------
-  // Test (e): Public vehicle view & storage photo visibility
+  // Test (e): Safe vehicle view (login required) & private storage buckets
   // ------------------------------------------------------------------
-  await test("e. Public vehicles view hides plate_number, owner_id, and review fields", async () => {
-    const res = await asRole(db, "anon", null, () =>
+  await test("e. Safe vehicles view hides sensitive fields; anon blocked from views & storage", async () => {
+    // Anon cannot read public_vehicles (require login migration)
+    await expectError(
+      "anon cannot read public.public_vehicles",
+      () => asRole(db, "anon", null, () => db.query(`SELECT * FROM public.public_vehicles`)),
+      /permission denied/
+    );
+
+    // Authenticated user CAN read public_vehicles, with sensitive fields hidden
+    const res = await asRole(db, "authenticated", CUSTOMER_A, () =>
       db.query(`SELECT * FROM public.public_vehicles`)
     );
     assert.ok(res.rows.length > 0);
@@ -463,15 +479,13 @@ async function runTests() {
       /permission denied/
     );
 
-    // Storage: anon can see approved vehicle photo, NOT pending vehicle photo or documents
-    const photos = await asRole(db, "anon", null, () =>
+    // Storage: vehicles and documents buckets are private; anon sees nothing
+    const anonPhotos = await asRole(db, "anon", null, () =>
       db.query<{ name: string }>(
         `SELECT name FROM storage.objects WHERE bucket_id = 'vehicles'`
       )
     );
-    const names = photos.rows.map((r) => r.name);
-    assert.equal(names.includes(`${OWNER_A}/truck-a.jpg`), true);
-    assert.equal(names.includes(`${OWNER_A}/truck-pending.jpg`), false);
+    assert.equal(anonPhotos.rows.length, 0);
 
     const anonDocs = await asRole(db, "anon", null, () =>
       db.query(`SELECT * FROM storage.objects WHERE bucket_id = 'documents'`)
@@ -515,11 +529,11 @@ async function runTests() {
     assert.equal(pCols.includes("phone"), false);
     assert.equal(pCols.includes("is_blocked"), false);
 
-    // Customer A sends offer on Owner A's truck post with contacts/addresses
+    // Customer A sends offer on Owner A's truck post with split contacts/addresses
     const offerRes = await asRole(db, "authenticated", CUSTOMER_A, () =>
       db.query<{ id: string }>(
-        `INSERT INTO public.offers (post_id, sender_id, price, cargo_type, weight_tons, pickup_address, drop_address, pickup_contact, drop_contact)
-         VALUES ($1, $2, 10500, 'garments', 5.0, 'Mirpur 10', 'Rajshahi Station', '+8801711111111', '+8801722222222')
+        `INSERT INTO public.offers (post_id, sender_id, price, cargo_type, weight_tons, pickup_address, drop_address, pickup_contact_name, pickup_contact_phone, drop_contact_name, drop_contact_phone)
+         VALUES ($1, $2, 10500, 'garments', 5.0, 'Mirpur 10', 'Rajshahi Station', 'Salma', '০১৭১১১১১১১১', 'Karim', '+8801722222222')
          RETURNING id`,
         [truckPostId, CUSTOMER_A]
       )
@@ -538,8 +552,10 @@ async function runTests() {
     );
     assert.equal(safeOffers.rows.length, 1);
     const oCols = Object.keys(safeOffers.rows[0] as Record<string, unknown>);
-    assert.equal(oCols.includes("pickup_contact"), false);
-    assert.equal(oCols.includes("drop_contact"), false);
+    assert.equal(oCols.includes("pickup_contact_name"), false);
+    assert.equal(oCols.includes("pickup_contact_phone"), false);
+    assert.equal(oCols.includes("drop_contact_name"), false);
+    assert.equal(oCols.includes("drop_contact_phone"), false);
     assert.equal(oCols.includes("pickup_address"), false);
     assert.equal(oCols.includes("drop_address"), false);
   });
@@ -553,8 +569,8 @@ async function runTests() {
       () =>
         asRole(db, "authenticated", CUSTOMER_A, () =>
           db.query(
-            `INSERT INTO public.offers (post_id, sender_id, price, cargo_type, weight_tons)
-             VALUES ($1, $2, 11000, 'garments', 5.0)`,
+            `INSERT INTO public.offers (post_id, sender_id, price, cargo_type, weight_tons, pickup_address, drop_address, pickup_contact_name, pickup_contact_phone, drop_contact_name, drop_contact_phone)
+             VALUES ($1, $2, 11000, 'garments', 5.0, 'Mirpur 10', 'Rajshahi Station', 'Salma', '+8801711111111', 'Karim', '+8801722222222')`,
             [truckPostId, CUSTOMER_A]
           )
         ),
@@ -569,8 +585,8 @@ async function runTests() {
     // Customer B puts a pending offer on truckPostId
     await asRole(db, "authenticated", CUSTOMER_B, () =>
       db.query(
-        `INSERT INTO public.offers (post_id, sender_id, price, cargo_type, weight_tons)
-         VALUES ($1, $2, 10800, 'produce', 3.0)`,
+        `INSERT INTO public.offers (post_id, sender_id, price, cargo_type, weight_tons, pickup_address, drop_address, pickup_contact_name, pickup_contact_phone, drop_contact_name, drop_contact_phone)
+         VALUES ($1, $2, 10800, 'packaged', 3.0, 'Uttara', 'Rajshahi', 'Nadia', '+8801733333333', 'Raju', '+8801744444444')`,
         [truckPostId, CUSTOMER_B]
       )
     );
@@ -600,8 +616,8 @@ async function runTests() {
 
     // Create accepted booking as admin
     const bkRes = await db.query<{ id: string }>(
-      `INSERT INTO public.bookings (post_id, offer_id, owner_id, customer_id, vehicle_id, trip_date, price, cargo_type, weight_tons, pickup_address, drop_address, pickup_contact, drop_contact, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 10500, 'garments', 5.0, 'Mirpur 10', 'Rajshahi Station', '+8801711111111', '+8801722222222', 'accepted')
+      `INSERT INTO public.bookings (post_id, offer_id, owner_id, customer_id, vehicle_id, trip_date, price, cargo_type, weight_tons, pickup_address, drop_address, pickup_contact_name, pickup_contact_phone, drop_contact_name, drop_contact_phone, status)
+       VALUES ($1, $2, $3, $4, $5, $6, 10500, 'garments', 5.0, 'Mirpur 10', 'Rajshahi Station', 'Salma', '+8801711111111', 'Karim', '+8801722222222', 'accepted')
        RETURNING id`,
       [truckPostId, offerId, OWNER_A, CUSTOMER_A, VEHICLE_A, today]
     );
@@ -624,13 +640,25 @@ async function runTests() {
 
     // Booking party CAN call get_booking_contacts after acceptance
     const contacts = await asRole(db, "authenticated", OWNER_A, () =>
-      db.query<{ customer_phone: string; pickup_address: string }>(
-        `SELECT customer_phone, pickup_address FROM public.get_booking_contacts($1)`,
+      db.query<{
+        customer_phone: string;
+        pickup_address: string;
+        pickup_contact_name: string;
+        pickup_contact_phone: string;
+        drop_contact_name: string;
+        drop_contact_phone: string;
+      }>(
+        `SELECT customer_phone, pickup_address, pickup_contact_name, pickup_contact_phone, drop_contact_name, drop_contact_phone
+         FROM public.get_booking_contacts($1)`,
         [bookingId]
       )
     );
     assert.equal(contacts.rows[0].customer_phone, "+8801700000004");
     assert.equal(contacts.rows[0].pickup_address, "Mirpur 10");
+    assert.equal(contacts.rows[0].pickup_contact_name, "Salma");
+    assert.equal(contacts.rows[0].pickup_contact_phone, "+8801711111111");
+    assert.equal(contacts.rows[0].drop_contact_name, "Karim");
+    assert.equal(contacts.rows[0].drop_contact_phone, "+8801722222222");
 
     // Rating BEFORE completed fails
     await expectError(
